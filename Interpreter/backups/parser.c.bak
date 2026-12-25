@@ -1,0 +1,755 @@
+#include "parser.h"
+
+#include <stdio.h>
+
+static void parser_advance(Parser *parser)
+{
+    if (parser->has_current) {
+        token_free(&parser->current);
+    }
+
+    parser->current = lexer_next(&parser->lexer);
+    parser->has_current = 1;
+
+    if (parser->current.type == TOKEN_ERROR) {
+        parser->failed = 1;
+        fprintf(stderr, "Lexer error: %s\n", parser->current.lexeme);
+    }
+}
+
+static void parser_skip_newlines(Parser *parser)
+{
+    while (!parser->failed &&
+           parser->current.type == TOKEN_NEWLINE) {
+        parser_advance(parser);
+    }
+}
+
+static ASTNode *parser_or(Parser *parser);
+static ASTNode *parser_and(Parser *parser);
+static ASTNode *parser_comparison(Parser *parser);
+static ASTNode *parser_expression(Parser *parser);
+static ASTNode *parser_statement(Parser *parser);
+static ASTNode *parser_function_declaration(Parser *parser);
+static ASTNode *parser_function_call(Parser *parser);
+
+static ASTNode *parser_primary(Parser *parser)
+{
+    ASTNode *node = NULL;
+
+    if (parser->failed) return NULL;
+
+    switch (parser->current.type) {
+        case TOKEN_NUMBER:
+            node = ast_create(AST_NUMBER, parser->current.lexeme);
+            parser_advance(parser);
+            break;
+
+        case TOKEN_STRING:
+            node = ast_create(AST_STRING, parser->current.lexeme);
+            parser_advance(parser);
+            break;
+
+        case TOKEN_TRUE:
+        case TOKEN_FALSE:
+            node = ast_create(AST_BOOLEAN, parser->current.lexeme);
+            parser_advance(parser);
+            break;
+
+        case TOKEN_IDENTIFIER:
+            node = ast_create(AST_IDENTIFIER, parser->current.lexeme);
+            parser_advance(parser);
+            break;
+
+        case TOKEN_CALL:
+            node = parser_function_call(parser);
+            break;
+
+        case TOKEN_LEFT_PAREN:
+            parser_advance(parser);
+            node = parser_or(parser);
+
+            if (node == NULL) return NULL;
+
+            if (parser->current.type != TOKEN_RIGHT_PAREN) {
+                fprintf(stderr, "Parser error: expected ')'.\n");
+                parser->failed = 1;
+                ast_free(node);
+                return NULL;
+            }
+
+            parser_advance(parser);
+            break;
+
+        default:
+            fprintf(stderr, "Parser error: expected a value.\n");
+            parser->failed = 1;
+            return NULL;
+    }
+
+    if (node == NULL) parser->failed = 1;
+    return node;
+}
+
+/* not has higher precedence than comparisons and and/or. */
+static ASTNode *parser_unary(Parser *parser)
+{
+    if (parser->current.type == TOKEN_NOT) {
+        ASTNode *node = ast_create(AST_BINARY, "not");
+
+        if (node == NULL) {
+            parser->failed = 1;
+            return NULL;
+        }
+
+        parser_advance(parser);
+        node->right = parser_unary(parser);
+
+        if (node->right == NULL) {
+            ast_free(node);
+            return NULL;
+        }
+
+        return node;
+    }
+
+    return parser_primary(parser);
+}
+
+static ASTNode *parser_term(Parser *parser)
+{
+    ASTNode *left = parser_unary(parser);
+
+    while (!parser->failed &&
+           (parser->current.type == TOKEN_STAR ||
+            parser->current.type == TOKEN_SLASH ||
+            parser->current.type == TOKEN_PERCENT)) {
+
+        ASTNode *node = ast_create(AST_BINARY, parser->current.lexeme);
+
+        if (node == NULL) {
+            ast_free(left);
+            parser->failed = 1;
+            return NULL;
+        }
+
+        parser_advance(parser);
+        node->left = left;
+        node->right = parser_unary(parser);
+
+        if (node->right == NULL) {
+            ast_free(node);
+            return NULL;
+        }
+
+        left = node;
+    }
+
+    return left;
+}
+
+static ASTNode *parser_expression(Parser *parser)
+{
+    ASTNode *left = parser_term(parser);
+
+    while (!parser->failed &&
+           (parser->current.type == TOKEN_PLUS ||
+            parser->current.type == TOKEN_MINUS)) {
+
+        ASTNode *node = ast_create(AST_BINARY, parser->current.lexeme);
+
+        if (node == NULL) {
+            ast_free(left);
+            parser->failed = 1;
+            return NULL;
+        }
+
+        parser_advance(parser);
+        node->left = left;
+        node->right = parser_term(parser);
+
+        if (node->right == NULL) {
+            ast_free(node);
+            return NULL;
+        }
+
+        left = node;
+    }
+
+    return left;
+}
+
+static ASTNode *parser_comparison(Parser *parser)
+{
+    ASTNode *left = parser_expression(parser);
+
+    while (!parser->failed) {
+        const char *operator_name = NULL;
+
+        switch (parser->current.type) {
+            case TOKEN_EQUAL:
+                operator_name = "==";
+                break;
+
+            case TOKEN_NOT_EQUAL:
+                operator_name = "!=";
+                break;
+
+            case TOKEN_GREATER:
+                operator_name = ">";
+                break;
+
+            case TOKEN_LESS:
+                operator_name = "<";
+                break;
+
+            case TOKEN_GREATER_EQUAL:
+                operator_name = ">=";
+                break;
+
+            case TOKEN_LESS_EQUAL:
+                operator_name = "<=";
+                break;
+
+            default:
+                break;
+        }
+
+        if (operator_name == NULL)
+            break;
+
+        ASTNode *node = ast_create(AST_BINARY, operator_name);
+
+        if (node == NULL) {
+            ast_free(left);
+            parser->failed = 1;
+            return NULL;
+        }
+
+        TokenType operator_type = parser->current.type;
+        parser_advance(parser);
+
+        /* Consume the word 'than' in 'greater than' or 'less than'. */
+        if (operator_type == TOKEN_GREATER ||
+            operator_type == TOKEN_LESS) {
+
+            if (parser->current.type != TOKEN_THAN) {
+                fprintf(stderr, "Parser error: expected 'than'.\n");
+                parser->failed = 1;
+                ast_free(node);
+                ast_free(left);
+                return NULL;
+            }
+
+            parser_advance(parser);
+        }
+
+        node->left = left;
+        node->right = parser_expression(parser);
+
+        if (node->right == NULL) {
+            ast_free(node);
+            return NULL;
+        }
+
+        left = node;
+    }
+
+    return left;
+}
+
+static ASTNode *parser_and(Parser *parser)
+{
+    ASTNode *left = parser_comparison(parser);
+
+    while (!parser->failed &&
+           parser->current.type == TOKEN_AND) {
+
+        ASTNode *node = ast_create(AST_BINARY, "and");
+
+        if (node == NULL) {
+            ast_free(left);
+            parser->failed = 1;
+            return NULL;
+        }
+
+        parser_advance(parser);
+        node->left = left;
+        node->right = parser_comparison(parser);
+
+        if (node->right == NULL) {
+            ast_free(node);
+            return NULL;
+        }
+
+        left = node;
+    }
+
+    return left;
+}
+
+static ASTNode *parser_or(Parser *parser)
+{
+    ASTNode *left = parser_and(parser);
+
+    while (!parser->failed &&
+           parser->current.type == TOKEN_OR) {
+
+        ASTNode *node = ast_create(AST_BINARY, "or");
+
+        if (node == NULL) {
+            ast_free(left);
+            parser->failed = 1;
+            return NULL;
+        }
+
+        parser_advance(parser);
+        node->left = left;
+        node->right = parser_and(parser);
+
+        if (node->right == NULL) {
+            ast_free(node);
+            return NULL;
+        }
+
+        left = node;
+    }
+
+    return left;
+}
+
+static ASTNode *parser_block(
+    Parser *parser,
+    TokenType stop_one,
+    TokenType stop_two
+)
+{
+    ASTNode *head = NULL;
+    ASTNode *tail = NULL;
+
+    parser_skip_newlines(parser);
+
+    while (!parser->failed &&
+           parser->current.type != TOKEN_EOF &&
+           parser->current.type != stop_one &&
+           parser->current.type != stop_two) {
+
+        ASTNode *statement = parser_statement(parser);
+
+        if (statement == NULL) {
+            ast_free(head);
+            return NULL;
+        }
+
+        if (head == NULL) head = statement;
+        else tail->next = statement;
+
+        tail = statement;
+
+        if (parser->current.type == TOKEN_NEWLINE) {
+            parser_skip_newlines(parser);
+        } else if (parser->current.type != TOKEN_EOF &&
+                   parser->current.type != stop_one &&
+                   parser->current.type != stop_two) {
+            fprintf(stderr, "Parser error: expected a new line.\n");
+            parser->failed = 1;
+        }
+    }
+
+    if (parser->failed) {
+        ast_free(head);
+        return NULL;
+    }
+
+    return head;
+}
+
+static ASTNode *parser_if_statement(Parser *parser)
+{
+    ASTNode *node = ast_create(AST_IF, NULL);
+
+    if (node == NULL) {
+        parser->failed = 1;
+        return NULL;
+    }
+
+    parser_advance(parser);
+    node->left = parser_or(parser);
+
+    if (node->left == NULL) {
+        ast_free(node);
+        return NULL;
+    }
+
+    if (parser->current.type != TOKEN_THEN) {
+        fprintf(stderr, "Parser error: expected 'then'.\n");
+        parser->failed = 1;
+        ast_free(node);
+        return NULL;
+    }
+
+    parser_advance(parser);
+
+    if (parser->current.type != TOKEN_NEWLINE) {
+        fprintf(stderr, "Parser error: expected a new line after 'then'.\n");
+        parser->failed = 1;
+        ast_free(node);
+        return NULL;
+    }
+
+    node->right = parser_block(parser, TOKEN_OTHERWISE, TOKEN_END);
+
+    if (parser->failed) {
+        ast_free(node);
+        return NULL;
+    }
+
+    if (parser->current.type == TOKEN_OTHERWISE) {
+        parser_advance(parser);
+
+        if (parser->current.type != TOKEN_NEWLINE) {
+            fprintf(stderr,
+                    "Parser error: expected a new line after 'otherwise'.\n");
+            parser->failed = 1;
+            ast_free(node);
+            return NULL;
+        }
+
+        node->else_branch = parser_block(parser, TOKEN_END, TOKEN_EOF);
+
+        if (parser->failed) {
+            ast_free(node);
+            return NULL;
+        }
+    }
+
+    if (parser->current.type != TOKEN_END) {
+        fprintf(stderr, "Parser error: expected 'end'.\n");
+        parser->failed = 1;
+        ast_free(node);
+        return NULL;
+    }
+
+    parser_advance(parser);
+    return node;
+}
+
+static ASTNode *parser_repeat_statement(Parser *parser)
+{
+    ASTNode *node = ast_create(AST_REPEAT, NULL);
+
+    if (node == NULL) {
+        parser->failed = 1;
+        return NULL;
+    }
+
+    parser_advance(parser);
+    node->left = parser_or(parser);
+
+    if (node->left == NULL) {
+        ast_free(node);
+        return NULL;
+    }
+
+    if (parser->current.type != TOKEN_TIMES) {
+        fprintf(stderr, "Parser error: expected 'times'.\n");
+        parser->failed = 1;
+        ast_free(node);
+        return NULL;
+    }
+
+    parser_advance(parser);
+
+    if (parser->current.type != TOKEN_NEWLINE) {
+        fprintf(stderr, "Parser error: expected a new line after 'times'.\n");
+        parser->failed = 1;
+        ast_free(node);
+        return NULL;
+    }
+
+    node->right = parser_block(parser, TOKEN_END, TOKEN_EOF);
+
+    if (parser->failed) {
+        ast_free(node);
+        return NULL;
+    }
+
+    if (parser->current.type != TOKEN_END) {
+        fprintf(stderr, "Parser error: expected 'end' for repeat.\n");
+        parser->failed = 1;
+        ast_free(node);
+        return NULL;
+    }
+
+    parser_advance(parser);
+    return node;
+}
+
+
+static ASTNode *parser_function_declaration(Parser *parser)
+{
+    ASTNode *node;
+
+    parser_advance(parser); /* create */
+
+    if (parser->current.type != TOKEN_A) {
+        fprintf(stderr, "Parser error: expected 'a'.\n");
+        parser->failed = 1;
+        return NULL;
+    }
+    parser_advance(parser);
+
+    if (parser->current.type != TOKEN_FUNCTION) {
+        fprintf(stderr, "Parser error: expected 'function'.\n");
+        parser->failed = 1;
+        return NULL;
+    }
+    parser_advance(parser);
+
+    if (parser->current.type != TOKEN_CALLED) {
+        fprintf(stderr, "Parser error: expected 'called'.\n");
+        parser->failed = 1;
+        return NULL;
+    }
+    parser_advance(parser);
+
+    if (parser->current.type != TOKEN_IDENTIFIER) {
+        fprintf(stderr, "Parser error: expected function name.\n");
+        parser->failed = 1;
+        return NULL;
+    }
+
+    node = ast_create(
+        AST_FUNCTION_DECLARATION,
+        parser->current.lexeme
+    );
+
+    if (node == NULL) {
+        parser->failed = 1;
+        return NULL;
+    }
+
+    parser_advance(parser);
+
+    if (parser->current.type != TOKEN_NEWLINE) {
+        fprintf(stderr,
+                "Parser error: expected a new line after function declaration.\n");
+        parser->failed = 1;
+        ast_free(node);
+        return NULL;
+    }
+
+    parser_advance(parser);
+
+    if (parser->current.type == TOKEN_RECEIVE) {
+        parser_advance(parser);
+
+        if (parser->current.type != TOKEN_IDENTIFIER) {
+            fprintf(stderr,
+                    "Parser error: expected parameter name after 'receive'.\n");
+            parser->failed = 1;
+            ast_free(node);
+            return NULL;
+        }
+
+        node->left = ast_create(AST_IDENTIFIER, parser->current.lexeme);
+
+        if (node->left == NULL) {
+            parser->failed = 1;
+            ast_free(node);
+            return NULL;
+        }
+
+        parser_advance(parser);
+
+        if (parser->current.type != TOKEN_NEWLINE) {
+            fprintf(stderr,
+                    "Parser error: expected a new line after parameter.\n");
+            parser->failed = 1;
+            ast_free(node);
+            return NULL;
+        }
+
+        parser_advance(parser);
+    }
+
+    node->right = parser_block(parser, TOKEN_END, TOKEN_EOF);
+
+    if (parser->failed) {
+        ast_free(node);
+        return NULL;
+    }
+
+    if (parser->current.type != TOKEN_END) {
+        fprintf(stderr, "Parser error: expected 'end' for function.\n");
+        parser->failed = 1;
+        ast_free(node);
+        return NULL;
+    }
+
+    parser_advance(parser);
+    return node;
+}
+
+static ASTNode *parser_function_call(Parser *parser)
+{
+    ASTNode *node;
+
+    parser_advance(parser); /* call */
+
+    if (parser->current.type != TOKEN_IDENTIFIER) {
+        fprintf(stderr, "Parser error: expected function name after 'call'.\n");
+        parser->failed = 1;
+        return NULL;
+    }
+
+    node = ast_create(AST_FUNCTION_CALL, parser->current.lexeme);
+
+    if (node == NULL) {
+        parser->failed = 1;
+        return NULL;
+    }
+
+    parser_advance(parser);
+
+    if (parser->current.type == TOKEN_WITH) {
+        parser_advance(parser);
+
+        node->left = parser_or(parser);
+
+        if (node->left == NULL) {
+            ast_free(node);
+            return NULL;
+        }
+    }
+
+    return node;
+}
+
+static ASTNode *parser_statement(Parser *parser)
+{
+    ASTNode *node;
+
+    if (parser->current.type == TOKEN_IF)
+        return parser_if_statement(parser);
+
+    if (parser->current.type == TOKEN_REPEAT)
+        return parser_repeat_statement(parser);
+
+    if (parser->current.type == TOKEN_CREATE)
+        return parser_function_declaration(parser);
+
+    if (parser->current.type == TOKEN_CALL)
+        return parser_function_call(parser);
+
+    if (parser->current.type == TOKEN_RETURN) {
+        parser_advance(parser);
+        node = ast_create(AST_RETURN, NULL);
+
+        if (node == NULL) {
+            parser->failed = 1;
+            return NULL;
+        }
+
+        node->left = parser_or(parser);
+
+        if (node->left == NULL) {
+            ast_free(node);
+            return NULL;
+        }
+
+        return node;
+    }
+
+    if (parser->current.type == TOKEN_REMEMBER) {
+        parser_advance(parser);
+
+        if (parser->failed ||
+            parser->current.type != TOKEN_IDENTIFIER) {
+            fprintf(stderr, "Parser error: expected variable name.\n");
+            parser->failed = 1;
+            return NULL;
+        }
+
+        node = ast_create(AST_VARIABLE_DECLARATION,
+                          parser->current.lexeme);
+
+        if (node == NULL) {
+            parser->failed = 1;
+            return NULL;
+        }
+
+        parser_advance(parser);
+
+        if (parser->failed || parser->current.type != TOKEN_AS) {
+            fprintf(stderr, "Parser error: expected 'as'.\n");
+            parser->failed = 1;
+            ast_free(node);
+            return NULL;
+        }
+
+        parser_advance(parser);
+        node->right = parser_or(parser);
+
+        if (node->right == NULL) {
+            ast_free(node);
+            return NULL;
+        }
+
+        return node;
+    }
+
+    if (parser->current.type == TOKEN_SHOW) {
+        parser_advance(parser);
+        node = ast_create(AST_SHOW, NULL);
+
+        if (node == NULL) {
+            parser->failed = 1;
+            return NULL;
+        }
+
+        node->left = parser_or(parser);
+
+        if (node->left == NULL) {
+            ast_free(node);
+            return NULL;
+        }
+
+        return node;
+    }
+
+    fprintf(stderr, "Parser error: unexpected token '%s'.\n",
+            parser->current.lexeme != NULL
+                ? parser->current.lexeme : "unknown");
+
+    parser->failed = 1;
+    return NULL;
+}
+
+void parser_init(Parser *parser, const char *source)
+{
+    lexer_init(&parser->lexer, source);
+    parser->has_current = 0;
+    parser->failed = 0;
+    parser_advance(parser);
+}
+
+ASTNode *parser_parse(Parser *parser)
+{
+    ASTNode *program = parser_block(parser, TOKEN_EOF, TOKEN_EOF);
+
+    if (parser->failed) {
+        ast_free(program);
+        return NULL;
+    }
+
+    return program;
+}
+
+void parser_destroy(Parser *parser)
+{
+    if (parser->has_current) {
+        token_free(&parser->current);
+        parser->has_current = 0;
+    }
+}

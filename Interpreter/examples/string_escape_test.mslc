@@ -1,0 +1,2 @@
+show "First line\nSecond line"
+show "Column 1\tColumn 2"

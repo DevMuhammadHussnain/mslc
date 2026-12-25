@@ -1,0 +1,36 @@
+export remember version as "1.0"
+
+export create a function called greet
+    receive name
+    show "Hello " + name
+end
+
+export create a function called add
+    receive x, y
+    return x + y
+end
+
+create a function called secret
+    show "Private"
+end
+
+export create a class called Person
+    remember name as "MLC"
+
+    action greet
+        show "Hello from " + this.name
+    end
+end
+
+create a function called private_greeting
+    receive name
+    show "Private hello " + name
+end
+
+export create a class called Employee
+    remember name as "Developer"
+
+    action greet
+        call private_greeting with this.name
+    end
+end

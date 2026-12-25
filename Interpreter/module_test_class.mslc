@@ -1,0 +1,5 @@
+from Core.lib import Person
+
+create an object from Person called person
+tell person to greet
+show person.name

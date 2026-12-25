@@ -1,0 +1,35 @@
+create a class called Calculator
+    constructor
+        receive name, version
+        set self's name as name
+        set self's version as version
+    end
+
+    action Show_info
+        show self's name
+        show self's version
+    end
+
+    @noself
+    action A_dd
+        receive a, b
+        show a + b
+    end
+
+    @noself
+    action Su_btract
+        show 20 - 10
+    end
+
+    @noself
+    action M_ultiply
+        show 5 * 5
+    end
+end
+
+create an object from Calculator with "Name", "Version" called calc
+
+tell calc to A_dd with 1, 2
+tell calc to Su_btract
+tell calc to M_ultiply
+tell calc to Show_info

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="147" viewBox="0 0 850 147">
+<rect width="100%" height="100%" rx="12" fill="#171923" />
+<rect x="0.5" y="0.5" width="849" height="146" rx="12" fill="none" stroke="#303447" />
+<circle cx="22" cy="23" r="5" fill="#FF5F57" />
+<circle cx="40" cy="23" r="5" fill="#FEBC2E" />
+<circle cx="58" cy="23" r="5" fill="#28C840" />
+<text x="78" y="27" font-family="Arial" font-size="11" fill="#A6ACC0">ML SOURCE</text>
+<text x="828" y="27" text-anchor="end" font-family="Arial" font-size="11" fill="#697386">EXAMPLE 010</text>
+<line x1="0" y1="43" x2="850" y2="43" stroke="#303447" />
+<text x="20" y="58" font-family="monospace" font-size="14" fill="#596273">1</text>
+<text x="65" y="58" font-family="monospace" font-size="14" xml:space="preserve">
+<tspan fill="#C792EA">show</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#FF5370">true</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C792EA">and</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#FF5370">true</tspan>
+</text>
+<text x="20" y="80" font-family="monospace" font-size="14" fill="#596273">2</text>
+<text x="65" y="80" font-family="monospace" font-size="14" xml:space="preserve">
+<tspan fill="#C792EA">show</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#FF5370">true</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C792EA">or</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#FF5370">false</tspan>
+</text>
+<text x="20" y="102" font-family="monospace" font-size="14" fill="#596273">3</text>
+<text x="65" y="102" font-family="monospace" font-size="14" xml:space="preserve">
+<tspan fill="#C792EA">show</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C792EA">not</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#FF5370">false</tspan>
+</text>
+</svg>

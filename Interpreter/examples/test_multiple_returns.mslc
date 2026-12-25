@@ -1,0 +1,9 @@
+create a function called calculate
+    receive x, y
+    return x plus y, x * y
+end
+
+remember sum, product as call calculate with 10, 5
+
+show sum
+show product

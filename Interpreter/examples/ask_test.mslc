@@ -1,0 +1,12 @@
+remember name as ask "What is your name? " with str
+remember age as ask "How old are you? " with integer
+remember height as ask "Enter height: " with float
+remember price as ask "Enter price: " with double
+remember active as ask "Are you active? " with bool
+
+show name
+show age
+show height
+show price
+show active
+show age + 5

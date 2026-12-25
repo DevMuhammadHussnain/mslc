@@ -1,0 +1,250 @@
+{
+  "name": "MSLC",
+  "scopeName": "source.mslc",
+  "patterns": [
+    {
+      "name": "keyword.other.default.mls",
+      "match": "\\bdefault\\b"
+    },
+    {
+      "name": "storage.type.mls",
+      "match": "\\b(?:integer|str|int|string|float|double)\\b"
+    },
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#annotations"
+    },
+    {
+      "include": "#class-declarations"
+    },
+    {
+      "include": "#function-declarations"
+    },
+    {
+      "include": "#action-declarations"
+    },
+    {
+      "include": "#object-creation"
+    },
+    {
+      "include": "#method-calls"
+    },
+    {
+      "include": "#self"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#punctuation"
+    },
+    {
+      "include": "#identifiers"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.mslc",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.mslc",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.mslc",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "annotations": {
+      "patterns": [
+        {
+          "name": "storage.modifier.annotation.mslc",
+          "match": "@[A-Za-z_][A-Za-z0-9_]*"
+        }
+      ]
+    },
+    "class-declarations": {
+      "patterns": [
+        {
+          "match": "(\\bclass\\s+called\\s+)([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.declaration.class.mslc"
+            },
+            "2": {
+              "name": "entity.name.type.class.mslc"
+            }
+          }
+        }
+      ]
+    },
+    "function-declarations": {
+      "patterns": [
+        {
+          "match": "(\\bfunction\\s+called\\s+)([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.declaration.function.mslc"
+            },
+            "2": {
+              "name": "entity.name.function.mslc"
+            }
+          }
+        }
+      ]
+    },
+    "action-declarations": {
+      "patterns": [
+        {
+          "match": "(\\baction\\s+)([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.function.mslc"
+            },
+            "2": {
+              "name": "entity.name.function.mslc"
+            }
+          }
+        }
+      ]
+    },
+    "object-creation": {
+      "patterns": [
+        {
+          "match": "(\\bcreate\\s+an?\\s+object\\s+from\\s+)([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.mslc"
+            },
+            "2": {
+              "name": "entity.name.type.class.mslc"
+            }
+          }
+        }
+      ]
+    },
+    "method-calls": {
+      "patterns": [
+        {
+          "match": "(\\btell\\s+)([A-Za-z_][A-Za-z0-9_]*)(\\s+to\\s+)([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.mslc"
+            },
+            "2": {
+              "name": "variable.other.object.mslc"
+            },
+            "3": {
+              "name": "keyword.control.mslc"
+            },
+            "4": {
+              "name": "entity.name.function.mslc"
+            }
+          }
+        }
+      ]
+    },
+    "self": {
+      "patterns": [
+        {
+          "name": "variable.language.self.mslc",
+          "match": "\\b(?:self|this)\\b"
+        },
+        {
+          "name": "punctuation.accessor.possessive.mslc",
+          "match": "'s\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.mslc",
+          "match": "\\b[0-9]+(?:\\.[0-9]+)?\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.comparison.mslc",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.arithmetic.mslc",
+          "match": "\\+|-|\\*|/|%"
+        },
+        {
+          "name": "keyword.operator.assignment.mslc",
+          "match": "="
+        },
+        {
+          "name": "keyword.operator.arithmetic.mslc",
+          "match": "\\b(?:plus|minus|multiply|divide|modulo)\\b"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.mslc",
+          "match": "\\b(?:create|a|an|from|called|object|class|constructor|action|function|end|receive|set|as|show|tell|to|with|call|return|import|export|remember|if|otherwise|then|repeat|while|do|times|break|continue|ask|joined)\\b"
+        },
+        {
+          "name": "keyword.operator.logical.mslc",
+          "match": "\\b(?:and|or|not)\\b"
+        },
+        {
+          "name": "keyword.operator.comparison.mslc",
+          "match": "\\b(?:is|greater|less|than)\\b"
+        },
+        {
+          "name": "constant.language.mslc",
+          "match": "\\b(?:true|false|null|none)\\b"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.comma.mslc",
+          "match": ","
+        },
+        {
+          "name": "punctuation.accessor.mslc",
+          "match": "\\."
+        }
+      ]
+    },
+    "identifiers": {
+      "patterns": [
+        {
+          "name": "variable.other.readwrite.mslc",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

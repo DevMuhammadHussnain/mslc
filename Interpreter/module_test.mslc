@@ -1,0 +1,7 @@
+from Core.lib import greet as welcome
+from Core.lib import add
+from Core.lib import version
+
+show version
+call welcome with "Muhammad"
+show call add with 10, 20

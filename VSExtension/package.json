@@ -1,0 +1,65 @@
+{
+  "name": "mslc-language-support",
+  "displayName": "MSLC Language Support",
+  "description": "Syntax highlighting, intelligent completions, hover documentation, diagnostics, quick fixes, snippets, and parameter hints for the MSLC programming language.",
+  "version": "0.1.0",
+  "publisher": "misesys",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "mslc",
+        "aliases": [
+          "MSLC"
+        ],
+        "extensions": [
+          ".mslc"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./images/mslc.png",
+          "dark": "./images/mslc.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "mslc",
+        "scopeName": "source.mslc",
+        "path": "./syntaxes/mslc.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "mslc",
+        "path": "./snippets/mslc.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[mslc]": {
+        "editor.tabCompletion": "on",
+        "editor.snippetSuggestions": "top",
+        "editor.suggest.showSnippets": true,
+        "editor.inlayHints.enabled": "on"
+      }
+    }
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:mslc"
+  ],
+  "icon": "images/icon.png",
+  "license": "MIT",
+  "keywords": [
+    "mslc",
+    "programming-language",
+    "language-support",
+    "syntax-highlighting",
+    "snippets"
+  ]
+}

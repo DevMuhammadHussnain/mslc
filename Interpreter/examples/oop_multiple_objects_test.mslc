@@ -1,0 +1,19 @@
+create a class called Calculator
+    constructor
+        receive name, version
+        set self's name as name
+        set self's version as version
+    end
+
+    action Show_info
+        show self's name
+        show self's version
+    end
+end
+
+create an object from Calculator with "Calculator A", "1.0" called calc1
+create an object from Calculator with "Calculator B", "2.0" called calc2
+
+tell calc1 to Show_info
+tell calc2 to Show_info
+tell calc1 to Show_info

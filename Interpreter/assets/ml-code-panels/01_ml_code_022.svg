@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="345" viewBox="0 0 850 345">
+<rect width="100%" height="100%" rx="12" fill="#171923" />
+<rect x="0.5" y="0.5" width="849" height="344" rx="12" fill="none" stroke="#303447" />
+<circle cx="22" cy="23" r="5" fill="#FF5F57" />
+<circle cx="40" cy="23" r="5" fill="#FEBC2E" />
+<circle cx="58" cy="23" r="5" fill="#28C840" />
+<text x="78" y="27" font-family="Arial" font-size="11" fill="#A6ACC0">ML SOURCE</text>
+<text x="828" y="27" text-anchor="end" font-family="Arial" font-size="11" fill="#697386">EXAMPLE 022</text>
+<line x1="0" y1="43" x2="850" y2="43" stroke="#303447" />
+<text x="20" y="58" font-family="monospace" font-size="14" fill="#596273">1</text>
+<text x="65" y="58" font-family="monospace" font-size="14" xml:space="preserve">
+<tspan fill="#C792EA">create</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C792EA">a</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C792EA">function</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C792EA">called</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#82AAFF">check_age</tspan>
+</text>
+<text x="20" y="80" font-family="monospace" font-size="14" fill="#596273">2</text>
+<text x="65" y="80" font-family="monospace" font-size="14" xml:space="preserve">
+<tspan fill="#D6DEEB">    </tspan>
+<tspan fill="#C792EA">receive</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#82AAFF">age</tspan>
+</text>
+<text x="20" y="102" font-family="monospace" font-size="14" fill="#596273">3</text>
+<text x="65" y="102" font-family="monospace" font-size="14" xml:space="preserve">
+</text>
+<text x="20" y="124" font-family="monospace" font-size="14" fill="#596273">4</text>
+<text x="65" y="124" font-family="monospace" font-size="14" xml:space="preserve">
+<tspan fill="#D6DEEB">    </tspan>
+<tspan fill="#C792EA">if</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#82AAFF">age</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C792EA">greater</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C792EA">than</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#F78C6C">17</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C792EA">then</tspan>
+</text>
+<text x="20" y="146" font-family="monospace" font-size="14" fill="#596273">5</text>
+<text x="65" y="146" font-family="monospace" font-size="14" xml:space="preserve">
+<tspan fill="#D6DEEB">        </tspan>
+<tspan fill="#C792EA">return</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C3E88D">"Adult"</tspan>
+</text>
+<text x="20" y="168" font-family="monospace" font-size="14" fill="#596273">6</text>
+<text x="65" y="168" font-family="monospace" font-size="14" xml:space="preserve">
+<tspan fill="#D6DEEB">    </tspan>
+<tspan fill="#C792EA">otherwise</tspan>
+</text>
+<text x="20" y="190" font-family="monospace" font-size="14" fill="#596273">7</text>
+<text x="65" y="190" font-family="monospace" font-size="14" xml:space="preserve">
+<tspan fill="#D6DEEB">        </tspan>
+<tspan fill="#C792EA">return</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C3E88D">"Minor"</tspan>
+</text>
+<text x="20" y="212" font-family="monospace" font-size="14" fill="#596273">8</text>
+<text x="65" y="212" font-family="monospace" font-size="14" xml:space="preserve">
+<tspan fill="#D6DEEB">    </tspan>
+<tspan fill="#C792EA">end</tspan>
+</text>
+<text x="20" y="234" font-family="monospace" font-size="14" fill="#596273">9</text>
+<text x="65" y="234" font-family="monospace" font-size="14" xml:space="preserve">
+<tspan fill="#C792EA">end</tspan>
+</text>
+<text x="20" y="256" font-family="monospace" font-size="14" fill="#596273">10</text>
+<text x="65" y="256" font-family="monospace" font-size="14" xml:space="preserve">
+</text>
+<text x="20" y="278" font-family="monospace" font-size="14" fill="#596273">11</text>
+<text x="65" y="278" font-family="monospace" font-size="14" xml:space="preserve">
+<tspan fill="#C792EA">show</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C792EA">call</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#82AAFF">check_age</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C792EA">with</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#F78C6C">18</tspan>
+</text>
+<text x="20" y="300" font-family="monospace" font-size="14" fill="#596273">12</text>
+<text x="65" y="300" font-family="monospace" font-size="14" xml:space="preserve">
+<tspan fill="#C792EA">show</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C792EA">call</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#82AAFF">check_age</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#C792EA">with</tspan>
+<tspan fill="#D6DEEB"> </tspan>
+<tspan fill="#F78C6C">15</tspan>
+</text>
+</svg>

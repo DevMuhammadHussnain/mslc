@@ -1,0 +1,2 @@
+remember name as ask "What is your name? :\n "
+show "Hello " + name

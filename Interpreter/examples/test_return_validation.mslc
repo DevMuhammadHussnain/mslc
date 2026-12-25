@@ -1,0 +1,8 @@
+create a function called calculate
+    receive x, y
+    return x plus y, x times y
+end
+
+remember first, second, third as call calculate with 10, 5
+
+show first

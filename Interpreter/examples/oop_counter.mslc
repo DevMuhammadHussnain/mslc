@@ -1,0 +1,23 @@
+create a class called Counter
+    remember value as 0
+
+    action add
+        receive amount
+        set this.value to this.value plus amount
+    end
+
+    action currentValue
+        return this.value
+    end
+end
+
+create an object from Counter called first
+create an object from Counter called second
+
+tell first to add with 5
+tell second to add with 2
+
+show first.value
+show second.value
+remember current as tell first to currentValue
+show current

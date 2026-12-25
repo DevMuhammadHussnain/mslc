@@ -1,0 +1,5 @@
+from circular_b import functionB
+
+export create a function called functionA
+    call functionB
+end

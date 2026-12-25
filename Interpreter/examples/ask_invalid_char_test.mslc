@@ -1,0 +1,2 @@
+remember grade as ask "Grade? " with char
+show grade

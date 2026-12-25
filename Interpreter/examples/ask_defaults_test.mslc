@@ -1,0 +1,9 @@
+remember name as ask "Name? "
+remember age as ask "Age? " with integer default 18
+remember active as ask "Active? " with bool default true
+remember score as ask "Score? " with float default 9.5
+
+show name
+show age
+show active
+show score

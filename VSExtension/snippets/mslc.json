@@ -1,0 +1,143 @@
+{
+  "Class": {
+    "prefix": "class",
+    "body": [
+      "create a class called ${1:ClassName}",
+      "    constructor",
+      "        receive ${2:name}",
+      "        set self's ${2:name} as ${2:name}",
+      "    end",
+      "",
+      "    action ${3:Show_info}",
+      "        show self's ${2:name}",
+      "    end",
+      "end"
+    ],
+    "description": "Create an MSLC class with constructor and action"
+  },
+  "Constructor": {
+    "prefix": "constructor",
+    "body": [
+      "constructor",
+      "    receive ${1:parameters}",
+      "    $0",
+      "end"
+    ],
+    "description": "Create a constructor"
+  },
+  "Action": {
+    "prefix": "action",
+    "body": [
+      "action ${1:ActionName}",
+      "    receive ${2:parameters}",
+      "    $0",
+      "end"
+    ],
+    "description": "Create an action"
+  },
+  "Action Without Self": {
+    "prefix": "noself",
+    "body": [
+      "@noself",
+      "action ${1:ActionName}",
+      "    receive ${2:parameters}",
+      "    $0",
+      "end"
+    ],
+    "description": "Create an action without implicit self"
+  },
+  "Function": {
+    "prefix": "function",
+    "body": [
+      "create a function called ${1:function_name}",
+      "    receive ${2:parameters}",
+      "    $0",
+      "end"
+    ],
+    "description": "Create an MSLC function"
+  },
+  "Receive Parameters": {
+    "prefix": "receive",
+    "body": [
+      "receive ${1:first}, ${2:second}"
+    ],
+    "description": "Receive parameters"
+  },
+  "Show": {
+    "prefix": "show",
+    "body": [
+      "show ${1:value}"
+    ],
+    "description": "Show a value"
+  },
+  "Create Object": {
+    "prefix": "object",
+    "body": [
+      "create an object from ${1:ClassName} with ${2:arguments} called ${3:objectName}"
+    ],
+    "description": "Create an object from a class"
+  },
+  "Tell Object": {
+    "prefix": "tell",
+    "body": [
+      "tell ${1:objectName} to ${2:ActionName} with ${3:arguments}"
+    ],
+    "description": "Call an object's action"
+  },
+  "Call Function": {
+    "prefix": "call",
+    "body": [
+      "call ${1:function_name} with ${2:arguments}"
+    ],
+    "description": "Call a function"
+  },
+  "Import": {
+    "prefix": "import",
+    "body": [
+      "from ${1:module} import ${2:function_name}"
+    ],
+    "description": "Import from a module"
+  },
+  "Export Function": {
+    "prefix": "export",
+    "body": [
+      "export create a function called ${1:function_name}",
+      "    receive ${2:parameters}",
+      "    $0",
+      "end"
+    ],
+    "description": "Create an exported function"
+  },
+  "Remember Variable": {
+    "prefix": "remember",
+    "body": [
+      "remember ${1:variable_name} as ${2:value}"
+    ],
+    "description": "Remember a variable"
+  },
+  "Set Object Property": {
+    "prefix": "set",
+    "body": [
+      "set self's ${1:property} as ${2:value}"
+    ],
+    "description": "Set an object's property"
+  },
+  "Repeat loop": {
+    "prefix": "repeat",
+    "body": [
+      "repeat ${1:5} times",
+      "    $0",
+      "end"
+    ],
+    "description": "Repeat a block a specified number of times"
+  },
+  "While loop": {
+    "prefix": "while",
+    "body": [
+      "while ${1:true} do",
+      "    $0",
+      "end"
+    ],
+    "description": "Repeat a block while a condition is true"
+  }
+}

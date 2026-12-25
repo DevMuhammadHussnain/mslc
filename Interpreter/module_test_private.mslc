@@ -1,0 +1,2 @@
+from Core.lib import secret
+call secret

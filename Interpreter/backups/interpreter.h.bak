@@ -1,0 +1,44 @@
+#ifndef ML_INTERPRETER_H
+#define ML_INTERPRETER_H
+
+#include "ast.h"
+#include "environment.h"
+
+#include <stddef.h>
+
+#define ML_MAX_CALL_DEPTH 256
+
+typedef struct {
+    char *name;
+    char *parameter_name;
+    const ASTNode *body;
+} Function;
+
+typedef struct {
+    Environment environment;
+    int has_return;
+    Value return_value;
+} CallFrame;
+
+typedef struct {
+    Environment environment;
+
+    Function *functions;
+    size_t function_count;
+    size_t function_capacity;
+
+    CallFrame call_stack[ML_MAX_CALL_DEPTH];
+    size_t call_depth;
+
+    int failed;
+} Interpreter;
+
+void interpreter_init(Interpreter *interpreter);
+void interpreter_destroy(Interpreter *interpreter);
+
+int interpreter_execute(
+    Interpreter *interpreter,
+    const ASTNode *program
+);
+
+#endif

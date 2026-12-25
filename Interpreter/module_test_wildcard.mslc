@@ -1,0 +1,4 @@
+from Core.lib import *
+show version
+call greet with "Wildcard"
+show call add with 5, 7

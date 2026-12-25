@@ -1,0 +1,5 @@
+show "Module loaded"
+
+export create a function called greet
+    show "Hello"
+end

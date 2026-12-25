@@ -1,0 +1,2 @@
+from Core.circular_a import functionA
+call functionA

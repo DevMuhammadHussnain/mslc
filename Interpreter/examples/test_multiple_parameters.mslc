@@ -1,0 +1,7 @@
+create a function called add
+    receive x, y
+    return x plus y
+end
+
+remember result as call add with 10, 20
+show result

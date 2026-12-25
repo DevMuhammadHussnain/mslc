@@ -1,0 +1,690 @@
+#include "interpreter.h"
+
+#include <errno.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define ML_MAX_LOOP_ITERATIONS 1000000.0
+
+static Environment *current_environment(Interpreter *interpreter)
+{
+    if (interpreter->call_depth > 0) {
+        return &interpreter->call_stack[
+            interpreter->call_depth - 1
+        ].environment;
+    }
+
+    return &interpreter->environment;
+}
+
+static int evaluate_expression(
+    Interpreter *interpreter,
+    const ASTNode *node,
+    Value *result
+);
+
+static int execute_block(
+    Interpreter *interpreter,
+    const ASTNode *program
+);
+
+static int invoke_function(
+    Interpreter *interpreter,
+    const ASTNode *call,
+    Value *result,
+    int require_return
+);
+
+static int evaluate_expression(
+    Interpreter *interpreter,
+    const ASTNode *node,
+    Value *result
+)
+{
+    if (node == NULL) return 0;
+
+    switch (node->type) {
+        case AST_NUMBER: {
+            char *end = NULL;
+            errno = 0;
+
+            double number = strtod(node->value, &end);
+
+            if (errno == ERANGE ||
+                end == node->value ||
+                *end != '\0' ||
+                !isfinite(number)) {
+                fprintf(stderr, "Runtime error: invalid number.\n");
+                return 0;
+            }
+
+            *result = value_number(number);
+            return 1;
+        }
+
+        case AST_STRING:
+            if (!value_string(result, node->value)) {
+                fprintf(stderr, "Runtime error: out of memory.\n");
+                return 0;
+            }
+            return 1;
+
+        case AST_BOOLEAN:
+            if (strcmp(node->value, "true") == 0) {
+                *result = value_boolean(1);
+                return 1;
+            }
+
+            if (strcmp(node->value, "false") == 0) {
+                *result = value_boolean(0);
+                return 1;
+            }
+
+            fprintf(stderr, "Runtime error: invalid boolean.\n");
+            return 0;
+
+        case AST_IDENTIFIER:
+            if (!environment_get(
+                    current_environment(interpreter),
+                    node->value,
+                    result)) {
+                fprintf(stderr,
+                        "Runtime error: unknown variable '%s'.\n",
+                        node->value);
+                return 0;
+            }
+            return 1;
+
+        case AST_FUNCTION_CALL:
+            return invoke_function(interpreter, node, result, 1);
+
+        case AST_BINARY: {
+            Value left;
+            Value right;
+
+            /* Unary NOT: it only has a right child. */
+            if (strcmp(node->value, "not") == 0) {
+                if (!evaluate_expression(
+                        interpreter, node->right, &right)) {
+                    return 0;
+                }
+
+                if (right.type != VALUE_BOOLEAN) {
+                    fprintf(stderr,
+                            "Runtime error: 'not' requires a boolean.\n");
+                    value_destroy(&right);
+                    return 0;
+                }
+
+                *result = value_boolean(!right.as.boolean);
+                value_destroy(&right);
+                return 1;
+            }
+
+            if (!evaluate_expression(
+                    interpreter, node->left, &left)) {
+                return 0;
+            }
+
+            /* Logical AND and OR use short-circuit evaluation. */
+            if (strcmp(node->value, "and") == 0 ||
+                strcmp(node->value, "or") == 0) {
+
+                if (left.type != VALUE_BOOLEAN) {
+                    fprintf(stderr,
+                            "Runtime error: logical operators require booleans.\n");
+                    value_destroy(&left);
+                    return 0;
+                }
+
+                int is_and = strcmp(node->value, "and") == 0;
+
+                if (is_and && !left.as.boolean) {
+                    *result = value_boolean(0);
+                    value_destroy(&left);
+                    return 1;
+                }
+
+                if (!is_and && left.as.boolean) {
+                    *result = value_boolean(1);
+                    value_destroy(&left);
+                    return 1;
+                }
+
+                value_destroy(&left);
+
+                if (!evaluate_expression(
+                        interpreter, node->right, &right)) {
+                    return 0;
+                }
+
+                if (right.type != VALUE_BOOLEAN) {
+                    fprintf(stderr,
+                            "Runtime error: logical operators require booleans.\n");
+                    value_destroy(&right);
+                    return 0;
+                }
+
+                *result = value_boolean(right.as.boolean);
+                value_destroy(&right);
+                return 1;
+            }
+
+            if (!evaluate_expression(
+                    interpreter, node->right, &right)) {
+                value_destroy(&left);
+                return 0;
+            }
+
+            if (left.type != VALUE_NUMBER ||
+                right.type != VALUE_NUMBER) {
+                fprintf(stderr,
+                        "Runtime error: this operator requires numbers.\n");
+                value_destroy(&left);
+                value_destroy(&right);
+                return 0;
+            }
+
+            double a = left.as.number;
+            double b = right.as.number;
+            double answer = 0;
+            int comparison_result = 0;
+            int is_comparison = 1;
+
+            if (strcmp(node->value, "==") == 0) {
+                comparison_result = (a == b);
+            } else if (strcmp(node->value, "!=") == 0) {
+                comparison_result = (a != b);
+            } else if (strcmp(node->value, ">") == 0) {
+                comparison_result = (a > b);
+            } else if (strcmp(node->value, "<") == 0) {
+                comparison_result = (a < b);
+            } else if (strcmp(node->value, ">=") == 0) {
+                comparison_result = (a >= b);
+            } else if (strcmp(node->value, "<=") == 0) {
+                comparison_result = (a <= b);
+            } else {
+                is_comparison = 0;
+            }
+
+            if (is_comparison) {
+                value_destroy(&left);
+                value_destroy(&right);
+                *result = value_boolean(comparison_result);
+                return 1;
+            }
+
+            if (strcmp(node->value, "+") == 0 ||
+                strcmp(node->value, "plus") == 0) {
+                answer = a + b;
+            } else if (strcmp(node->value, "-") == 0 ||
+                       strcmp(node->value, "minus") == 0) {
+                answer = a - b;
+            } else if (strcmp(node->value, "*") == 0 ||
+                       strcmp(node->value, "multiply") == 0) {
+                answer = a * b;
+            } else if (strcmp(node->value, "/") == 0 ||
+                       strcmp(node->value, "divide") == 0) {
+                if (b == 0) {
+                    fprintf(stderr,
+                            "Runtime error: division by zero.\n");
+                    value_destroy(&left);
+                    value_destroy(&right);
+                    return 0;
+                }
+                answer = a / b;
+            } else if (strcmp(node->value, "%") == 0 ||
+                       strcmp(node->value, "modulo") == 0) {
+                if (b == 0) {
+                    fprintf(stderr,
+                            "Runtime error: modulo by zero.\n");
+                    value_destroy(&left);
+                    value_destroy(&right);
+                    return 0;
+                }
+                answer = fmod(a, b);
+            } else {
+                fprintf(stderr,
+                        "Runtime error: unknown operator '%s'.\n",
+                        node->value);
+                value_destroy(&left);
+                value_destroy(&right);
+                return 0;
+            }
+
+            value_destroy(&left);
+            value_destroy(&right);
+
+            if (!isfinite(answer)) {
+                fprintf(stderr,
+                        "Runtime error: arithmetic result is not finite.\n");
+                return 0;
+            }
+
+            *result = value_number(answer);
+            return 1;
+        }
+
+        default:
+            fprintf(stderr, "Runtime error: invalid expression.\n");
+            return 0;
+    }
+}
+
+
+static int register_function(
+    Interpreter *interpreter,
+    const char *name,
+    const char *parameter_name,
+    const ASTNode *body
+)
+{
+    for (size_t i = 0; i < interpreter->function_count; i++) {
+        if (strcmp(interpreter->functions[i].name, name) == 0) {
+            char *new_parameter = NULL;
+
+            if (parameter_name != NULL) {
+                size_t length = strlen(parameter_name);
+                new_parameter = malloc(length + 1);
+
+                if (new_parameter == NULL) return 0;
+
+                memcpy(new_parameter, parameter_name, length + 1);
+            }
+
+            free(interpreter->functions[i].parameter_name);
+            interpreter->functions[i].parameter_name = new_parameter;
+            interpreter->functions[i].body = body;
+            return 1;
+        }
+    }
+
+    if (interpreter->function_count == interpreter->function_capacity) {
+        size_t new_capacity =
+            interpreter->function_capacity == 0
+                ? 8
+                : interpreter->function_capacity * 2;
+
+        if (new_capacity < interpreter->function_capacity ||
+            new_capacity > (size_t)-1 / sizeof(Function)) {
+            return 0;
+        }
+
+        Function *new_functions = realloc(
+            interpreter->functions,
+            new_capacity * sizeof(Function)
+        );
+
+        if (new_functions == NULL) return 0;
+
+        interpreter->functions = new_functions;
+        interpreter->function_capacity = new_capacity;
+    }
+
+    size_t name_length = strlen(name);
+    char *copied_name = malloc(name_length + 1);
+
+    if (copied_name == NULL) return 0;
+    memcpy(copied_name, name, name_length + 1);
+
+    char *copied_parameter = NULL;
+
+    if (parameter_name != NULL) {
+        size_t parameter_length = strlen(parameter_name);
+        copied_parameter = malloc(parameter_length + 1);
+
+        if (copied_parameter == NULL) {
+            free(copied_name);
+            return 0;
+        }
+
+        memcpy(copied_parameter, parameter_name, parameter_length + 1);
+    }
+
+    Function *function =
+        &interpreter->functions[interpreter->function_count];
+
+    function->name = copied_name;
+    function->parameter_name = copied_parameter;
+    function->body = body;
+
+    interpreter->function_count++;
+    return 1;
+}
+
+static const Function *find_function(
+    const Interpreter *interpreter,
+    const char *name
+)
+{
+    for (size_t i = 0; i < interpreter->function_count; i++) {
+        if (strcmp(interpreter->functions[i].name, name) == 0) {
+            return &interpreter->functions[i];
+        }
+    }
+
+    return NULL;
+}
+
+static int invoke_function(
+    Interpreter *interpreter,
+    const ASTNode *call,
+    Value *result,
+    int require_return
+)
+{
+    const Function *function = find_function(interpreter, call->value);
+
+    if (function == NULL) {
+        fprintf(stderr, "Runtime error: unknown function '%s'.\n", call->value);
+        return 0;
+    }
+
+    if (interpreter->call_depth >= ML_MAX_CALL_DEPTH) {
+        fprintf(stderr, "Runtime error: maximum function call depth exceeded.\n");
+        return 0;
+    }
+
+    const char *parameter_name = function->parameter_name;
+    const ASTNode *body = function->body;
+
+    if (parameter_name == NULL && call->left != NULL) {
+        fprintf(stderr,
+                "Runtime error: function '%s' does not accept an argument.\n",
+                call->value);
+        return 0;
+    }
+
+    if (parameter_name != NULL && call->left == NULL) {
+        fprintf(stderr,
+                "Runtime error: function '%s' requires an argument.\n",
+                call->value);
+        return 0;
+    }
+
+    Value argument;
+
+    if (parameter_name != NULL) {
+        if (!evaluate_expression(interpreter, call->left, &argument))
+            return 0;
+    }
+
+    CallFrame *frame = &interpreter->call_stack[interpreter->call_depth];
+
+    environment_init(&frame->environment);
+    frame->environment.parent = interpreter->call_depth == 0
+        ? &interpreter->environment
+        : &interpreter->call_stack[interpreter->call_depth - 1].environment;
+
+    frame->has_return = 0;
+    frame->return_value = value_number(0);
+
+    interpreter->call_depth++;
+
+    if (parameter_name != NULL) {
+        int stored = environment_set(
+            &frame->environment,
+            parameter_name,
+            &argument
+        );
+
+        value_destroy(&argument);
+
+        if (!stored) {
+            fprintf(stderr, "Runtime error: could not store function argument.\n");
+
+            environment_destroy(&frame->environment);
+            interpreter->call_depth--;
+            return 0;
+        }
+    }
+
+    int success = execute_block(interpreter, body);
+    int did_return = frame->has_return;
+
+    Value function_result = value_number(0);
+
+    if (did_return) {
+        function_result = frame->return_value;
+        frame->return_value = value_number(0);
+    }
+
+    value_destroy(&frame->return_value);
+    environment_destroy(&frame->environment);
+    interpreter->call_depth--;
+
+    if (!success) {
+        value_destroy(&function_result);
+        return 0;
+    }
+
+    if (did_return) {
+        *result = function_result;
+        return 1;
+    }
+
+    if (require_return) {
+        fprintf(stderr,
+                "Runtime error: function '%s' did not return a value.\n",
+                call->value);
+        return 0;
+    }
+
+    *result = value_number(0);
+    return 1;
+}
+
+static int execute_statement(
+    Interpreter *interpreter,
+    const ASTNode *node
+)
+{
+    Value value;
+
+    if (node->type == AST_FUNCTION_DECLARATION) {
+        if (!register_function(
+                interpreter,
+                node->value,
+                node->left != NULL ? node->left->value : NULL,
+                node->right)) {
+            fprintf(stderr,
+                    "Runtime error: could not register function '%s'.\n",
+                    node->value);
+            return 0;
+        }
+
+        return 1;
+    }
+
+    if (node->type == AST_FUNCTION_CALL) {
+        if (!invoke_function(interpreter, node, &value, 0))
+            return 0;
+
+        value_destroy(&value);
+        return 1;
+    }
+
+    if (node->type == AST_RETURN) {
+        if (interpreter->call_depth == 0) {
+            fprintf(stderr, "Runtime error: return used outside a function.\\n");
+            return 0;
+        }
+
+        if (!evaluate_expression(interpreter, node->left, &value))
+            return 0;
+
+        CallFrame *frame =
+            &interpreter->call_stack[interpreter->call_depth - 1];
+
+        value_destroy(&frame->return_value);
+        frame->return_value = value;
+        frame->has_return = 1;
+        return 1;
+    }
+
+    if (node->type == AST_VARIABLE_DECLARATION) {
+        if (!evaluate_expression(interpreter, node->right, &value))
+            return 0;
+
+        int success = environment_set(
+            current_environment(interpreter),
+            node->value,
+            &value
+        );
+
+        value_destroy(&value);
+
+        if (!success)
+            fprintf(stderr, "Runtime error: could not store variable.\n");
+
+        return success;
+    }
+
+    if (node->type == AST_SHOW) {
+        if (!evaluate_expression(interpreter, node->left, &value))
+            return 0;
+
+        switch (value.type) {
+            case VALUE_NUMBER:
+                printf("%.15g\n", value.as.number);
+                break;
+
+            case VALUE_STRING:
+                printf("%s\n", value.as.string);
+                break;
+
+            case VALUE_BOOLEAN:
+                printf("%s\n", value.as.boolean ? "true" : "false");
+                break;
+        }
+
+        value_destroy(&value);
+        return 1;
+    }
+
+    if (node->type == AST_IF) {
+        if (!evaluate_expression(interpreter, node->left, &value))
+            return 0;
+
+        if (value.type != VALUE_BOOLEAN) {
+            fprintf(stderr,
+                    "Runtime error: if condition must be boolean.\n");
+            value_destroy(&value);
+            return 0;
+        }
+
+        int condition = value.as.boolean;
+        value_destroy(&value);
+
+        if (condition)
+            return execute_block(interpreter, node->right);
+
+        return execute_block(interpreter, node->else_branch);
+    }
+
+    if (node->type == AST_REPEAT) {
+        if (!evaluate_expression(interpreter, node->left, &value))
+            return 0;
+
+        if (value.type != VALUE_NUMBER) {
+            fprintf(stderr,
+                    "Runtime error: repeat count must be a number.\n");
+            value_destroy(&value);
+            return 0;
+        }
+
+        double count = value.as.number;
+        value_destroy(&value);
+
+        if (count < 0 ||
+            count > ML_MAX_LOOP_ITERATIONS ||
+            floor(count) != count) {
+            fprintf(stderr,
+                    "Runtime error: repeat count must be a whole number "
+                    "between 0 and 1000000.\n");
+            return 0;
+        }
+
+        for (unsigned long i = 0;
+             i < (unsigned long)count;
+             i++) {
+            if (!execute_block(interpreter, node->right))
+                return 0;
+        }
+
+        return 1;
+    }
+
+    fprintf(stderr, "Runtime error: unsupported statement.\n");
+    return 0;
+}
+
+static int execute_block(
+    Interpreter *interpreter,
+    const ASTNode *program
+)
+{
+    for (const ASTNode *node = program;
+         node != NULL &&
+         (interpreter->call_depth == 0 ||
+          !interpreter->call_stack[interpreter->call_depth - 1].has_return);
+         node = node->next) {
+
+        if (!execute_statement(interpreter, node))
+            return 0;
+    }
+
+    return 1;
+}
+
+void interpreter_init(Interpreter *interpreter)
+{
+    environment_init(&interpreter->environment);
+
+    interpreter->functions = NULL;
+    interpreter->function_count = 0;
+    interpreter->function_capacity = 0;
+
+    interpreter->call_depth = 0;
+    interpreter->failed = 0;
+}
+
+void interpreter_destroy(Interpreter *interpreter)
+{
+    while (interpreter->call_depth > 0) {
+        CallFrame *frame =
+            &interpreter->call_stack[interpreter->call_depth - 1];
+
+        value_destroy(&frame->return_value);
+        environment_destroy(&frame->environment);
+        interpreter->call_depth--;
+    }
+
+    environment_destroy(&interpreter->environment);
+
+    for (size_t i = 0; i < interpreter->function_count; i++) {
+        free(interpreter->functions[i].name);
+        free(interpreter->functions[i].parameter_name);
+    }
+
+    free(interpreter->functions);
+
+    interpreter->functions = NULL;
+    interpreter->function_count = 0;
+    interpreter->function_capacity = 0;
+}
+
+int interpreter_execute(
+    Interpreter *interpreter,
+    const ASTNode *program
+)
+{
+    int success = execute_block(interpreter, program);
+
+    if (!success)
+        interpreter->failed = 1;
+
+    return success;
+}

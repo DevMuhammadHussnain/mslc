@@ -1,0 +1,5 @@
+from Core.first import getVersion as firstVersion
+from Core.second import getVersion as secondVersion
+
+show call firstVersion
+show call secondVersion

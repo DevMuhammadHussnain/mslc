@@ -1,0 +1,12 @@
+{
+  "Repeat loop": {
+    "prefix": "repeat",
+    "body": ["repeat ${1:5} times", "    $0", "end"],
+    "description": "Repeat a block a specified number of times",
+  },
+  "While loop": {
+    "prefix": "while",
+    "body": ["while ${1:true} do", "    $0", "end"],
+    "description": "Repeat a block while a condition is true",
+  },
+}

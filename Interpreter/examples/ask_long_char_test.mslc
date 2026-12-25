@@ -1,0 +1,5 @@
+remember population as ask "Population? " with long default 9000000
+remember grade as ask "Grade? " with char default "A"
+
+show population
+show grade

@@ -1,0 +1,5 @@
+from Core.cache_test import greet
+from Core.cache_test import greet as welcome
+
+call greet
+call welcome

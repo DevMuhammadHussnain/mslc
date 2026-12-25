@@ -1,0 +1,4 @@
+from Core.lib import Employee
+
+create an object from Employee called employee
+tell employee to greet

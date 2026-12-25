@@ -1,0 +1,34 @@
+create a class called Calculator
+    constructor
+        receive name
+        set self's name as name
+    end
+
+    action Test_scope
+        remember local_value as 100
+        show local_value
+    end
+
+    action Test_parameters
+        receive value
+        show value
+    end
+
+    action Show_name
+        show self's name
+    end
+end
+
+create an object from Calculator with "Calculator A" called calc1
+create an object from Calculator with "Calculator B" called calc2
+
+tell calc1 to Test_scope
+tell calc1 to Test_scope
+
+tell calc1 to Test_parameters with 10
+tell calc1 to Test_parameters with 20
+
+tell calc1 to Show_name
+tell calc2 to Show_name
+
+show local_value

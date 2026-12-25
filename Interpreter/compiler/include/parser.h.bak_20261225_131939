@@ -1,0 +1,19 @@
+#ifndef ML_PARSER_H
+#define ML_PARSER_H
+
+#include "lexer.h"
+#include "ast.h"
+
+typedef struct {
+    Lexer lexer;
+    Token current;
+    int has_current;
+    int failed;
+    int parsing_repeat_count;
+} Parser;
+
+void parser_init(Parser *parser, const char *source);
+ASTNode *parser_parse(Parser *parser);
+void parser_destroy(Parser *parser);
+
+#endif
