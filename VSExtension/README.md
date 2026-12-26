@@ -1,281 +1,383 @@
-<div align="center">
+# MSLC Language Support for Visual Studio Code
 
-# MSLC Language Support
+**MSLC Language Support** adds syntax highlighting and language-aware editing tools for `.mslc` source files in Visual Studio Code.
 
-### A smarter coding experience for the MSLC programming language.
+The extension is an editor integration for the MSLC interpreter. It does not build or execute `.mslc` programs itself.
 
-**Syntax highlighting · Intelligent completion · Documentation · Diagnostics**
+## Contents
 
-[Features](#-features) ·
-[Quick Start](#-quick-start) ·
-[Examples](#-language-examples) ·
-[Snippets](#-code-snippets) ·
-[Documentation](#-documentation) ·
-[Development](#-development)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Quick Start](#quick-start)
+- [Installing for Development](#installing-for-development)
+- [Language Features](#language-features)
+- [Snippets](#snippets)
+- [Commands and Configuration](#commands-and-configuration)
+- [Project Structure](#project-structure)
+- [Development](#development)
+- [Testing the Extension](#testing-the-extension)
+- [Compatibility](#compatibility)
+- [Known Limitations](#known-limitations)
+- [Documentation](#documentation)
+- [License](#license)
 
-</div>
+## Features
 
----
+| Feature | Description |
+| --- | --- |
+| Syntax highlighting | TextMate scopes for MSLC keywords, declarations, constants, comments, strings, numbers, and operators |
+| Context-aware completions | Suggestions for functions, classes, objects, actions, properties, modules, and imported names |
+| Hover documentation | Information for keywords and built-in functions |
+| Diagnostics | Document-level checks for supported syntax and declaration problems |
+| Quick fixes | Code actions for selected diagnostics |
+| Parameter hints | Inlay parameter names for supported function and action calls |
+| Folding | Folding ranges for MSLC blocks |
+| Document symbols | Navigable functions, classes, actions, objects, and variables |
+| Definition and reference providers | Navigation between recognized declarations and usages |
+| Code snippets | Templates for the most common language constructs |
+| Language configuration | Comments, brackets, parentheses, quotes, indentation support, and editor defaults |
 
-## Overview
+## Requirements
 
-**MSLC Language Support** brings language-aware editing capabilities for the MSLC programming language to Visual Studio Code.
+- Visual Studio Code `1.85.0` or newer
+- The MSLC interpreter installed separately to execute programs
 
-It helps developers write, navigate, understand, and maintain `.mslc` source files through syntax highlighting, contextual suggestions, hover documentation, diagnostics, code actions, parameter inlay hints, and reusable snippets.
+The extension is loaded through a VS Code language contribution for the `mslc` language ID.
 
-The extension is designed to make working with MSLC more productive while keeping the editing experience familiar to Visual Studio Code users.
+## Quick Start
 
-## ✨ Features
+1. Open `VSExtension/` in VS Code.
+2. Press `F5` to launch the Extension Development Host.
+3. Create or open a file with the `.mslc` extension.
+4. Confirm that VS Code has selected **MSLC** as the language mode.
+5. Enter MSLC code and use completion, hover, diagnostics, and snippets.
 
-| Feature                | Description                                                                                        |
-| ---------------------- | -------------------------------------------------------------------------------------------------- |
-| Syntax Highlighting    | Highlights MSLC declarations, keywords, strings, comments, operators, and constants.               |
-| Intelligent Completion | Provides context-aware suggestions for functions, classes, objects, actions, and imported symbols. |
-| Hover Documentation    | Displays information about built-ins, keywords, functions, classes, actions, and objects.          |
-| Diagnostics            | Identifies supported language and semantic problems.                                               |
-| Quick Fixes            | Offers code actions for supported diagnostics.                                                     |
-| Parameter Inlay Hints  | Displays parameter-name hints at supported function call sites.                                    |
-| Code Snippets          | Provides reusable templates for common MSLC constructs.                                            |
-| Language Configuration | Includes comments, bracket matching, auto-closing pairs, and surrounding pairs.                    |
+The extension activates automatically for documents whose language ID is `mslc`.
 
-## 🚀 Quick Start
+## Installing for Development
 
-### Requirements
+From this directory:
 
-- Visual Studio Code `1.85.0` or later.
-- The MSLC compiler/runtime installed separately if you want to execute programs.
+```bash
+code --extensionDevelopmentPath="$PWD"
+```
 
-> [!IMPORTANT]
-> This extension provides editor support. It does not include the MSLC compiler or runtime.
-
-### Open an MSLC File
-
-1. Open a `.mslc` file in Visual Studio Code.
-2. Make sure the language mode is set to **MSLC**.
-3. Start writing MSLC code.
-4. Use IntelliSense, hover documentation, snippets, and diagnostics while editing.
-
-### File Extension
+For repeatable local testing, open the directory and start debugging:
 
 ```text
-.mslc
+Run and Debug
+  -> F5
 ```
 
-## 🧩 Language Examples
+The launch configuration is in `.vscode/launch.json`.
 
-The following examples illustrate common MSLC constructs.
+To package or publish the extension, VS Code tooling such as `vsce` may be used. A package script is not currently declared in `package.json`.
 
-### Functions
+## Language Features
+
+### Syntax Highlighting
+
+The TextMate grammar is registered at:
+
+```text
+syntaxes/mslc.tmLanguage.json
+```
+
+It colors:
+
+- Keywords and declarations
+- Function, class, object, and action names
+- Strings and numbers
+- Comments
+- Boolean constants
+- Arithmetic and comparison operators
+- Logical operators
+- `@noself` annotations
+
+Example:
+
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/vsextension-001.svg)
+
+<details>
+<summary>View/copy source</summary>
 
 ```mslc
+# Greeting function
 create a function called greet
     receive name
-    show name
+    show "Hello, " + name
 end
 
-call greet with "World"
+call greet with "MSLC"
 ```
 
-### Classes and Actions
+</details>
+<!-- mslc-svg:end -->
 
-```mslc
-create a class called Person
-    constructor
-        receive name
-        set self's name as name
-    end
+### Intelligent Completion
 
-    action introduce
-        show self's name
-    end
-end
-```
+The completion provider scans the active document and can suggest symbols in context:
 
-### Objects
+| Cursor context | Suggestions |
+| --- | --- |
+| `call` | User-defined functions and relevant built-ins |
+| `tell` | Recognized object variables |
+| `tell object to` | Actions associated with the object's class |
+| `create an object from` | Recognized class names |
+| `set` or `set self's` | Recognized fields |
+| `from` | Module names |
+| `import` | Exported or recognized module symbols |
 
-```mslc
-create an object from Person called user
-tell user to introduce
-```
-
-### Imports
-
-```mslc
-from Hello import function_name, var
-
-call function_name with "Hello World"
-show var
-```
-
-### Exporting
-
-```mslc
-export create a function called greet
-    show "Hello World"
-end
-```
-
-### Conditions
-
-```mslc
-if true then
-    show "Condition is true"
-end
-```
-
-### Repeat Loops
-
-```mslc
-repeat 3 times
-    show "Repeating"
-end
-```
-
-### While Loops
-
-```mslc
-while true do
-    show "Running"
-    break
-end
-```
-
-> [!NOTE]
-> These are illustrative language examples. Refer to the MSLC compiler documentation for authoritative language semantics and runtime behavior.
-
-## ⚡ Intelligent Editing
-
-### Context-Aware Completion
-
-The completion provider offers suggestions based on the current editing context, including:
-
-- Functions after `call`.
-- Objects after `tell`.
-- Actions after `tell objectName to`.
-- Classes after `create an object from`.
-- Properties after `set self's`.
-- Modules after `from`.
-- Available imported symbols after `import`.
+Completion behavior is document-aware and updates as declarations are recognized.
 
 ### Hover Documentation
 
-Hover over supported language elements to discover useful information without leaving the editor.
+Place the cursor over a supported keyword or built-in to display a Markdown description.
 
-The extension provides documentation for built-ins, keywords, functions, classes, actions, and objects.
+For example, hovering over `call`, `sqrt`, `factorial`, `tell`, or `constructor` displays usage and argument information when available.
 
 ### Diagnostics and Quick Fixes
 
-The extension reports supported problems and provides explanations through diagnostic messages.
+The extension provides diagnostic collection for supported language problems. Where a correction is available, use the VS Code lightbulb or **Quick Fix** menu.
 
-Where an automatic correction is implemented, a quick fix can be accessed through the editor's lightbulb or Quick Fix menu.
+Diagnostic behavior is intentionally limited to implemented editor checks. It should not be treated as a complete static compiler.
 
-### Parameter Inlay Hints
+### Inlay Hints
 
-Parameter inlay hints make supported function calls easier to understand by displaying parameter names at call sites.
+Parameter inlay hints show recognized parameter names at supported call sites:
 
-## 📝 Code Snippets
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/vsextension-002.svg)
 
-MSLC Language Support includes snippets for frequently used language constructs.
+<details>
+<summary>View/copy source</summary>
 
-| Prefix        | Purpose                                |
-| ------------- | -------------------------------------- |
-| `class`       | Create a class                         |
-| `constructor` | Create a constructor                   |
-| `action`      | Create a class action                  |
-| `noself`      | Create an action without implicit self |
-| `function`    | Create a function                      |
-| `receive`     | Receive parameters                     |
-| `show`        | Display a value                        |
-| `object`      | Create an object                       |
-| `tell`        | Call an object's action                |
-| `call`        | Call a function                        |
-| `import`      | Import module symbols                  |
-| `export`      | Export a function                      |
-| `remember`    | Declare a variable                     |
-| `set`         | Assign an object property              |
-| `repeat`      | Create a repeat loop                   |
-| `while`       | Create a while loop                    |
+```mslc
+call add with 10, 20
+tell counter to increment with 5
+```
 
-### Using Snippets
+</details>
+<!-- mslc-svg:end -->
 
-1. Open an `.mslc` file.
-2. Type a snippet prefix.
-3. Select the suggested snippet.
-4. Use `Tab` to navigate through available placeholders.
+Inlay hints are enabled by the default `[mslc]` editor settings in `package.json`.
 
-## ⚙️ Language Configuration
+### Navigation
 
-The extension provides the following editor configuration:
+The extension includes providers for:
 
-| Configuration      | Support                    |
-| ------------------ | -------------------------- |
-| Line Comments      | `#`                        |
-| Parentheses        | `()`                       |
-| Brackets           | `[]`                       |
-| Braces             | `{}`                       |
-| Auto-closing Pairs | Brackets and double quotes |
-| Surrounding Pairs  | Brackets and double quotes |
+- Document symbols
+- Definitions
+- References
+- Folding ranges
 
-## 📚 Documentation
+These providers work from textual document analysis and recognized declarations. They do not execute MSLC code.
 
-Explore the documentation for more detailed information.
+## Snippets
 
-| Document                                    | Description                                     |
-| ------------------------------------------- | ----------------------------------------------- |
-| **Features** (`docs/FEATURES.md`)           | Detailed overview of extension capabilities.    |
-| **Syntax Reference** (`docs/SYNTAX.md`)     | Examples of supported MSLC language constructs. |
-| **Snippets Reference** (`docs/SNIPPETS.md`) | Complete snippet prefix reference.              |
-| **Contributing** (`CONTRIBUTING.md`)        | Development and contribution guidelines.        |
-| **Changelog** (`CHANGELOG.md`)              | Project version history.                        |
-| **License** (`LICENSE`)                     | MIT License.                                    |
+Installed snippets are loaded from `snippets/mslc.json`.
 
-## 🛠️ Development
+| Prefix | Inserts |
+| --- | --- |
+| `remember` | Variable declaration |
+| `show` | Output statement |
+| `if` | Conditional block |
+| `otherwise` | Alternative block |
+| `repeat` | Counted loop |
+| `while` | Conditional loop |
+| `break` | Loop break |
+| `continue` | Loop continue |
+| `function` | Function declaration |
+| `receive` | Parameter declaration |
+| `call` | Function call |
+| `return` | Return statement |
+| `class` | Class declaration |
+| `constructor` | Constructor block |
+| `action` | Class action |
+| `noself` | `@noself` action |
+| `object` | Object creation |
+| `tell` | Action call |
+| `set` | Member assignment |
+| `import` | Module import |
+| `export` | Export declaration |
+| `ask` | Typed input |
 
-Want to improve MSLC Language Support?
+To use a snippet:
 
-### Run the Extension Locally
+1. Type the prefix.
+2. Select the completion.
+3. Press `Tab` to move through placeholders.
 
-1. Open the extension directory in Visual Studio Code.
+See [`docs/SNIPPETS.md`](docs/SNIPPETS.md) for details.
+
+## Commands and Configuration
+
+The extension currently contributes language features through `package.json`; it does not define an additional command palette command.
+
+Default editor settings for MSLC:
+
+```json
+{
+  "[mslc]": {
+    "editor.tabCompletion": "on",
+    "editor.snippetSuggestions": "top",
+    "editor.suggest.showSnippets": true,
+    "editor.inlayHints.enabled": "on"
+  }
+}
+```
+
+Language configuration in `language-configuration.json` provides:
+
+- `#` line comments
+- Parenthesis, bracket, and brace matching
+- Auto-closing pairs
+- Surrounding pairs
+- Double-quote support
+
+## Project Structure
+
+```text
+VSExtension/
+├── .vscode/
+│   └── launch.json
+├── docs/
+│   ├── FEATURES.md
+│   ├── SNIPPETS.md
+│   └── SYNTAX.md
+├── images/
+├── snippets/
+│   ├── mslc.json
+│   └── mslc.code-snippets
+├── syntaxes/
+│   └── mslc.tmLanguage.json
+├── extension.js
+├── language-configuration.json
+├── package.json
+├── README.md
+├── CONTRIBUTING.md
+└── CHANGELOG.md
+```
+
+### Key Files
+
+| File | Purpose |
+| --- | --- |
+| `extension.js` | Registers providers and implements document analysis |
+| `package.json` | Extension metadata and VS Code contributions |
+| `syntaxes/mslc.tmLanguage.json` | Syntax highlighting grammar |
+| `snippets/mslc.json` | VS Code snippets |
+| `language-configuration.json` | Editor behavior |
+| `docs/` | Detailed feature, syntax, and snippet documentation |
+
+## Development
+
+### Run Locally
+
+1. Open `VSExtension/` in VS Code.
 2. Press `F5`.
-3. Wait for the Extension Development Host to open.
-4. Open an `.mslc` file.
-5. Test the extension features.
+3. Open an `.mslc` file in the Extension Development Host.
+4. Modify `extension.js`, grammar, snippets, or configuration.
+5. Reload the Extension Development Host after changes.
 
-### Development Guidelines
+### Reload
 
-- Keep syntax highlighting aligned with MSLC syntax.
-- Keep completion suggestions context-aware.
-- Ensure hover information reflects actual language behavior.
-- Update diagnostics when validation rules change.
-- Keep snippets and documentation consistent with supported syntax.
-- Test editor changes in the Extension Development Host.
+Use **Developer: Reload Window** or restart the `F5` debug host after source changes.
 
-See **CONTRIBUTING.md** (`CONTRIBUTING.md`) for more information.
+### Contribution Areas
 
-## 🐛 Issues and Feedback
+- Improve TextMate grammar coverage
+- Increase completion accuracy
+- Improve hover documentation
+- Refine diagnostics and quick fixes
+- Improve parameter hints and navigation
+- Add snippets and examples
+- Keep behavior aligned with the interpreter
 
-If you encounter a problem or have an improvement in mind, provide:
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before making changes.
 
-- A description of the problem.
-- A minimal `.mslc` example.
-- Expected behavior.
-- Actual behavior.
-- Relevant error messages.
+## Testing the Extension
 
-Clear reproduction steps make issues easier to investigate.
+This repository does not currently declare an automated VS Code extension test suite or npm test script. Validate changes by running the extension in the Extension Development Host.
 
-## 📄 License
+Use a sample document covering:
 
-MSLC Language Support is distributed under the **MIT License**.
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/vsextension-003.svg)
 
-See **LICENSE** (`LICENSE`) for the complete license text.
+<details>
+<summary>View/copy source</summary>
 
----
+```mslc
+create a function called add
+    receive left, right
+    return left + right
+end
 
-<div align="center">
+create a class called Counter
+    constructor
+        set self's value as 0
+    end
 
-**Built for the MSLC programming language.**
+    action increment
+        receive amount
+        set self's value as self's value + amount
+    end
+end
 
-_Making MSLC development better, one feature at a time._
+create an object from Counter called counter
+tell counter to increment with 5
+remember total as call add with 10, 20
+show total
+```
 
-</div>
+</details>
+<!-- mslc-svg:end -->
+
+Verify:
+
+- Keywords and declarations are highlighted
+- Function and class completions appear
+- Object action completion appears after `tell`
+- Hover documentation appears for built-ins
+- Parameter hints identify call parameters
+- Document symbols and folding are navigable
+- Diagnostics and quick fixes are accurate
+- Snippets expand and placeholders advance with `Tab`
+
+For semantic validation, run matching examples through `../Interpreter/build/mlsc`.
+
+## Compatibility
+
+| Item | Value |
+| --- | --- |
+| Extension name | `MSLC Language Support` |
+| Language ID | `mslc` |
+| File extension | `.mslc` |
+| Minimum VS Code | `1.85.0` |
+| Main module | `extension.js` |
+| License | MIT |
+
+## Known Limitations
+
+- Document analysis is based on text scanning, not a full VS Code language server.
+- Completion and navigation are approximations of interpreter semantics.
+- Diagnostics do not replace parser and runtime validation.
+- Module resolution in the editor does not execute module code.
+- Valid language syntax must be cross-checked against the interpreter implementation.
+
+## Documentation
+
+| Document | Description |
+| --- | --- |
+| [`docs/FEATURES.md`](docs/FEATURES.md) | Feature architecture and behavior |
+| [`docs/SYNTAX.md`](docs/SYNTAX.md) | Supported syntax examples |
+| [`docs/SNIPPETS.md`](docs/SNIPPETS.md) | Snippet reference |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Development and contribution workflow |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release history |
+| [`../Interpreter/readme.md`](../Interpreter/readme.md) | Interpreter and language reference |
+
+## License
+
+MSLC Language Support is distributed under the MIT License. See [`LICENSE`](LICENSE).

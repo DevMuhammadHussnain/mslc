@@ -1,860 +1,948 @@
-# ML — English-Like Programming Language
+# MSLC Interpreter
+
+The interpreter directory contains the C99 implementation of **MSLC**: a small English-like programming language, module system, and tree-walking interpreter.
+
+This component turns `.mslc` source into tokens, parses those tokens into an AST, evaluates the AST, and reports parser or runtime failures. It is primarily intended for learning, experimentation, and language implementation exercises.
+
+## Contents
 
-# ML
+- [Architecture](#architecture)
+- [Requirements](#requirements)
+- [Build](#build)
+- [Run](#run)
+- [Command-Line Interface](#command-line-interface)
+- [Language Syntax](#language-syntax)
+- [Variables and Types](#variables-and-types)
+- [Expressions](#expressions)
+- [Functions](#functions)
+- [Classes and Objects](#classes-and-objects)
+- [Modules and Imports](#modules-and-imports)
+- [Interactive Input](#interactive-input)
+- [Built-ins](#built-ins)
+- [Error Handling](#error-handling)
+- [Tests](#tests)
+- [Project Structure](#project-structure)
+- [Development Guide](#development-guide)
+- [Limitations](#limitations)
 
-### Making Programming More Readable.
+## Architecture
 
-**An educational programming language implemented in C99.**
+The execution pipeline is:
 
-![Language](https://img.shields.io/badge/Language-C99-blue)
-![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux-lightgrey)
-![Architecture](https://img.shields.io/badge/Architecture-Tree--Walking%20Interpreter-purple)
-![Source](https://img.shields.io/badge/Source-.mslc-orange)
-![Tests](https://img.shields.io/badge/Testing-Module%20Based-success)
+```text
+.mslc source
+  -> lexer
+  -> tokens
+  -> recursive-descent parser
+  -> AST
+  -> tree-walking interpreter
+  -> result / output / error
+```
 
----
+### Components
 
-## 📚 Table of Contents
-
-1. [Introduction](#-introduction)
-2. [Project Overview](#-project-overview)
-3. [Features](#-features)
-4. [ML Code Highlighting](#-ml-code-highlighting)
-5. [Architecture](#-architecture)
-6. [Execution Pipeline](#-execution-pipeline)
-7. [Requirements](#-requirements)
-8. [Installation](#-installation)
-9. [Running Programs](#-running-programs)
-10. [Language Syntax](#-language-syntax)
-11. [Variables and Data Types](#-variables-and-data-types)
-12. [Operators](#-operators)
-13. [Conditional Statements](#-conditional-statements)
-14. [Loops](#-loops)
-15. [Functions](#-functions)
-16. [Built-in Functions](#-built-in-functions)
-17. [Complete Examples](#-complete-examples)
-18. [Error Handling](#-error-handling)
-19. [Testing](#-testing)
-20. [Project Structure](#-project-structure)
-21. [Development Guide](#-development-guide)
-22. [Current Limitations](#-current-limitations)
-23. [Future Roadmap](#-future-roadmap)
-24. [License](#-license)
-
----
-
-# 🎯 Introduction
-
-**ML** is an educational programming language implementation written in C99.
+| Component | Source | Responsibility |
+| --- | --- | --- |
+| CLI | `compiler/src/main.c` | Reads arguments and source files, runs parse and execute phases |
+| Lexer | `compiler/src/lexer.c` | Converts source text to tokens and tracks source positions |
+| AST | `compiler/src/ast.c` | Creates and frees the language syntax tree |
+| Parser | `compiler/src/parser.c` | Validates grammar and constructs AST nodes |
+| Environment | `compiler/src/environment.c` | Stores variables and runtime values |
+| Interpreter | `compiler/src/interpreter.c` | Executes AST nodes, calls, loops, modules, classes, and built-ins |
 
-It allows programmers to write instructions using readable, English-like syntax.
+Public interfaces are in `compiler/include/`.
 
-Traditional programming languages often require symbols and syntax that can be difficult for beginners to understand.
+## Requirements
 
-ML provides a different approach.
+- Linux or macOS
+- `clang` or `gcc`
+- `make`
+- C99-compatible compiler
+- Standard C library
+- `libm` for mathematics
 
-For example, instead of writing a traditional variable declaration, ML uses:
+Verify tools:
 
-ML EXAMPLE
+```bash
+cc --version
+make --version
+```
 
-![ML SOURCE example](assets/ml-code-panels/01_ml_code_035.svg)
+The Makefile defaults to `clang`. Use GCC without changing source files:
 
-ML is designed to help students and developers understand how programming languages work internally.
+```bash
+make CC=gcc
+```
 
-It includes a lexer, recursive-descent parser, abstract syntax tree, environment, and tree-walking interpreter.
+## Build
 
-**Important:** ML currently interprets source code directly. It is not currently a native machine-code or bytecode compiler.
+From this directory:
 
----
+```bash
+make
+```
 
-# 🌟 Project Overview
+This creates `build/mlsc`.
 
-| Property                | Details                        |
-| ----------------------- | ------------------------------ |
-| Project                 | ML                             |
-| Language implementation | C99                            |
-| Language style          | English-like                   |
-| Source extension        | `.mslc`                          |
-| Execution model         | Tree-walking interpreter       |
-| Parser                  | Recursive descent              |
-| Data types              | Numbers, strings, booleans, objects |
-| Functions               | User-defined and built-in      |
-| Recursion               | Supported                      |
-| Loops                   | Repeat and while               |
-| Testing                 | Module-based integration tests |
-| Build system            | Make                           |
+Useful targets:
 
-## Project Goals
+```bash
+make build       # Create build directory
+make             # Build build/mlsc
+make test        # Build and run module regression tests
+make clean       # Remove generated interpreter and test executables
+make install     # Install ~/.local/bin/mlsc as a symlink
+```
 
-ML aims to:
+To clean and rebuild:
 
-- Make programming syntax easier to read.
-- Demonstrate how interpreters work.
-- Provide a structured language implementation in C.
-- Support variables and expressions.
-- Support conditional execution and loops.
-- Support reusable and recursive functions.
-- Provide mathematical and number-analysis functions.
-- Maintain a modular and testable codebase.
+```bash
+make clean && make
+```
 
----
+## Run
 
-# ✨ Features
+Create a program:
 
-## Language Features
+```bash
+cat > hello.mslc <<'EOF'
+show "Hello from MSLC"
+EOF
+```
 
-- English-like statements.
-- Variables and assignments.
-- Numeric expressions.
-- String values.
-- Boolean values.
-- Arithmetic operations.
-- Comparison operations.
-- Logical operations.
-- Conditional statements.
-- Repeat loops.
-- While loops.
-- Break and continue.
-- User-defined functions.
-- Multiple function parameters.
-- Multiple return values.
-- Recursive functions.
-- Classes, per-instance object fields, and actions (methods).
-- Object member reads and updates, `this`, and method return values.
-- Built-in mathematical functions.
+Run it:
 
-## Interpreter Features
+```bash
+./build/mlsc hello.mslc
+```
 
-- Lexical analysis.
-- Token generation.
-- Recursive-descent parsing.
-- Abstract Syntax Tree construction.
-- Expression evaluation.
-- Variable environments.
-- Function invocation.
-- Runtime error handling.
-- Line and column tracking.
+Installed use:
 
----
+```bash
+make install
+mlsc hello.mslc
+```
 
-<span>ML SOURCE</span>
-<span>EXAMPLE 01</span>
+## Command-Line Interface
 
-![ML SOURCE example](assets/ml-code-panels/01_ml_code_036.svg)
+```text
+Usage: mlsc <filename.mslc>
+```
 
----
+Exit status:
 
-# 🏗️ Architecture
+- `0` - successful parse and execution
+- `1` - usage, file, parse, or runtime error
 
-ML uses a modular architecture.
+The CLI requires exactly one argument and rejects filenames that do not end in `.mslc`.
 
-Each component has a specific responsibility.
+## Language Syntax
 
-## Main Components
+MSLC is newline-sensitive and uses `end` to close most blocks. Lines beginning with `#` are comments.
 
-### 1. Lexer
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-001.svg)
 
-The lexer reads source code and converts it into tokens.
+<details>
+<summary>View/copy source</summary>
 
-Responsibilities:
+```mslc
+# comment
+show "MSLC"
+```
 
-- Recognizing keywords.
-- Recognizing identifiers.
-- Recognizing numbers.
-- Recognizing strings.
-- Recognizing operators.
-- Recognizing punctuation.
-- Handling comments.
-- Tracking source positions.
+</details>
+<!-- mslc-svg:end -->
 
-### 2. Parser
+### Output
 
-The parser receives tokens and validates their structure.
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-002.svg)
 
-ML uses recursive-descent parsing.
+<details>
+<summary>View/copy source</summary>
 
-Responsibilities:
+```mslc
+show 10
+show "text"
+show true
+```
 
-- Parsing expressions.
-- Parsing statements.
-- Parsing conditions.
-- Parsing loops.
-- Parsing function declarations.
-- Parsing function calls.
-- Constructing AST nodes.
+</details>
+<!-- mslc-svg:end -->
 
-### 3. Abstract Syntax Tree
+### Variables
 
-The AST represents the logical structure of a program.
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-003.svg)
 
-For example:
+<details>
+<summary>View/copy source</summary>
 
-`remember result as 10 plus 20`
+```mslc
+remember name as "Ada"
+remember count as 1
+remember count as count + 1
+```
 
-Conceptual structure:
+</details>
+<!-- mslc-svg:end -->
 
-![TEXT SOURCE example](assets/ml-code-panels/01_ml_code_037.svg)
+Multiple declarations are accepted on one line:
 
-### 4. Environment
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-004.svg)
 
-The environment stores variables and their values.
+<details>
+<summary>View/copy source</summary>
 
-Example:
+```mslc
+remember first as 10, second as 20
+```
 
-![TEXT SOURCE example](assets/ml-code-panels/01_ml_code_038.svg)
+</details>
+<!-- mslc-svg:end -->
 
-### 5. Interpreter
+Multiple assignment values may also come from a function return:
 
-The interpreter executes AST nodes.
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-005.svg)
 
-Responsibilities:
+<details>
+<summary>View/copy source</summary>
 
-- Evaluating expressions.
-- Reading and updating variables.
-- Executing conditions.
-- Executing loops.
-- Managing function calls.
-- Handling return values.
-- Reporting runtime errors.
+```mslc
+remember first, second as call divide with 10, 3
+```
 
----
+</details>
+<!-- mslc-svg:end -->
 
-# 🔄 Execution Pipeline
+### Conditions
 
-The general execution process is:
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-006.svg)
 
-![MERMAID SOURCE example](assets/ml-code-panels/01_ml_code_039.svg)
+<details>
+<summary>View/copy source</summary>
 
-## Execution Steps
+```mslc
+if score is greater than 90 then
+    show "Excellent"
+otherwise
+    show "Keep practicing"
+end
+```
 
-1. The user creates an `.mslc` file.
-2. The lexer reads the source.
-3. The lexer generates tokens.
-4. The parser analyzes the tokens.
-5. The parser constructs an AST.
-6. The interpreter evaluates the AST.
-7. The environment stores variable values.
-8. The program produces output.
+</details>
+<!-- mslc-svg:end -->
 
----
+Nested conditions are supported.
 
-# 💻 Requirements
+### Counted Loops
 
-Required tools:
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-007.svg)
 
-- macOS, Linux or Windows.
-- Clang or GCC.
-- Make.
-- C99-compatible compiler.
-- Standard C library.
-- Standard math library.
+<details>
+<summary>View/copy source</summary>
 
-Check the compiler:
+```mslc
+repeat 5 times
+    show "iteration"
+end
+```
 
-![BASH SOURCE example](assets/ml-code-panels/01_ml_code_040.svg)
+</details>
+<!-- mslc-svg:end -->
 
-Check Make:
+### While Loops
 
-![BASH SOURCE example](assets/ml-code-panels/01_ml_code_041.svg)
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-008.svg)
 
----
+<details>
+<summary>View/copy source</summary>
 
-# 📦 Installation
+```mslc
+remember i as 0
+while i is less than 5 do
+    show i
+    remember i as i + 1
+end
+```
 
-## 1. Obtain the Project
+</details>
+<!-- mslc-svg:end -->
 
-Clone or download the ML project repository.
+### Break and Continue
 
-## 2. Build
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-009.svg)
 
-![BASH SOURCE example](assets/ml-code-panels/01_ml_code_042.svg)
+<details>
+<summary>View/copy source</summary>
 
-## 3. Install
+```mslc
+repeat 10 times
+    if true then
+        break
+    end
+end
 
-![BASH SOURCE example](assets/ml-code-panels/01_ml_code_043.svg)
+remember i as 0
+while i is less than 10 do
+    remember i as i + 1
+    if i is less than 5 then
+        continue
+    end
+    show i
+end
+```
 
-The installation target is expected to create a command link at:
+</details>
+<!-- mslc-svg:end -->
 
-![TEXT SOURCE example](assets/ml-code-panels/01_ml_code_044.svg)
+Using `break` or `continue` outside a loop is a runtime error.
 
-Ensure this directory is included in your PATH.
+## Variables and Types
 
-## 4. Verify
+The runtime value categories include:
 
-![BASH SOURCE example](assets/ml-code-panels/01_ml_code_045.svg)
+| Category | Examples |
+| --- | --- |
+| Number | `42`, `-7`, `3.14` |
+| String | `"hello"`, `"MSLC"` |
+| Boolean | `true`, `false` |
+| Object | An instance of a declared class |
 
-Note: A version command must be implemented by the CLI for this verification command to work.
+Identifiers are names for variables and callable objects. There is no explicit variable type declaration.
 
----
+Object member fields use dot or possessive syntax in expressions, for example:
 
-# ▶️ Running Programs
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-010.svg)
 
-ML source files use the `.mslc` extension.
+<details>
+<summary>View/copy source</summary>
 
-Create a file:
+```mslc
+show person.name
+show person's name
+```
 
-`hello.mslc`
+</details>
+<!-- mslc-svg:end -->
 
-Example:
+Assignment to a member uses `set`:
 
-HELLO.ML
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-011.svg)
 
-![ML SOURCE example](assets/ml-code-panels/01_ml_code_046.svg)
+<details>
+<summary>View/copy source</summary>
 
-Run:
+```mslc
+set person.name as "Ava"
+set person's name as "Ava"
+```
 
-![BASH SOURCE example](assets/ml-code-panels/01_ml_code_047.svg)
+</details>
+<!-- mslc-svg:end -->
 
-Expected output:
+## Expressions
 
-![TEXT SOURCE example](assets/ml-code-panels/01_ml_code_048.svg)
+### Arithmetic
 
-You can also run the compiled executable directly:
+| Syntax | Meaning |
+| --- | --- |
+| `a + b`, `a plus b` | Addition |
+| `a - b`, `a minus b` | Subtraction |
+| `a * b`, `a multiply b`, `a times b` | Multiplication |
+| `a / b`, `a divide b` | Division |
+| `a % b`, `a modulo b` | Modulo |
+| `a ^ b` | Exponentiation |
 
-![BASH SOURCE example](assets/ml-code-panels/01_ml_code_049.svg)
+### Comparison
 
----
+| Syntax | Meaning |
+| --- | --- |
+| `a is b`, `a == b` | Equal |
+| `a != b` | Not equal |
+| `a is greater than b`, `a > b` | Greater than |
+| `a >= b` | Greater than or equal |
+| `a is less than b`, `a < b` | Less than |
+| `a <= b` | Less than or equal |
 
-# 🧠 Language Syntax
+Comparison phrases should use the complete form:
 
-## 1. Comments
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-012.svg)
 
-ML supports `#` comments.
+<details>
+<summary>View/copy source</summary>
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_001.svg)
+```mslc
+if temperature is greater than 30 then
+    show "hot"
+end
+```
 
-## 2. Output
+</details>
+<!-- mslc-svg:end -->
 
-Use `show` to display a value.
+### Logical and Unary
 
-![ML SOURCE example](assets/ml-code-panels/01_ml_code_050.svg)
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-013.svg)
 
-## 3. Variables
+<details>
+<summary>View/copy source</summary>
 
-Use `remember` to declare or update a variable.
+```mslc
+if a is greater than 0 and not false then
+    show "valid"
+end
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_002.svg)
+remember opposite as not true
+remember negative as -10
+```
 
-## 4. Variable Updates
+</details>
+<!-- mslc-svg:end -->
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_003.svg)
+Use parentheses for grouping:
 
-## 5. Multiple Assignments
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-014.svg)
 
-ML supports multiple return values from functions.
+<details>
+<summary>View/copy source</summary>
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_004.svg)
+```mslc
+show (10 + 5) * 2
+```
 
----
+</details>
+<!-- mslc-svg:end -->
 
-# 🔢 Variables and Data Types
+## Functions
 
-ML currently supports numbers, strings, booleans, and object instances.
+### Declaration
 
-## Numbers
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-015.svg)
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_005.svg)
+<details>
+<summary>View/copy source</summary>
 
-## Strings
+```mslc
+create a function called greet
+    receive name
+    show "Hello, " + name
+end
+```
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_006.svg)
+</details>
+<!-- mslc-svg:end -->
 
-## Booleans
+Call a function:
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_007.svg)
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-016.svg)
 
-### Data Type Reference
+<details>
+<summary>View/copy source</summary>
 
-| Type    | Example   |
-| ------- | --------- |
-| Integer | `18`      |
-| Decimal | `99.50`   |
-| String  | `"Hello"` |
-| Object  | `counter` |
-| Boolean | `true`    |
-| Boolean | `false`   |
+```mslc
+call greet with "World"
+```
 
----
+</details>
+<!-- mslc-svg:end -->
 
-# ➗ Operators
+### Parameters
 
-## Arithmetic Operators
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-017.svg)
 
-| Operator   | Meaning        |
-| ---------- | -------------- |
-| `+`        | Addition       |
-| `plus`     | Addition       |
-| `-`        | Subtraction    |
-| `minus`    | Subtraction    |
-| `*`        | Multiplication |
-| `multiply` | Multiplication |
-| `times`    | Multiplication |
-| `/`        | Division       |
-| `divide`   | Division       |
-| `%`        | Modulo         |
-| `modulo`   | Modulo         |
-| `^`        | Power          |
+<details>
+<summary>View/copy source</summary>
 
-Example:
+```mslc
+create a function called add
+    receive left, right
+    return left + right
+end
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_008.svg)
+remember total as call add with 10, 20
+show total
+```
 
-## Comparison Operators
+</details>
+<!-- mslc-svg:end -->
 
-| Operator       | Meaning      |
-| -------------- | ------------ |
-| `is`           | Equal        |
-| `==`           | Equal        |
-| `!=`           | Not equal    |
-| `greater than` | Greater than |
-| `less than`    | Less than    |
-| `>`            | Greater than |
-| `<`            | Less than    |
+Parameter lists are comma-separated.
 
-Example:
+### Return Values
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_009.svg)
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-018.svg)
 
-## Logical Operators
+<details>
+<summary>View/copy source</summary>
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_010.svg)
+```mslc
+create a function called swap
+    receive left, right
+    return right, left
+end
 
-Supported operators:
+remember first, second as call swap with 1, 2
+show first
+show second
+```
 
-- `and`
-- `or`
-- `not`
+</details>
+<!-- mslc-svg:end -->
 
----
+A return statement may return no value or a comma-separated list of values.
 
-# 🔀 Conditional Statements
+### Recursion
 
-Use `if` to execute instructions based on a condition.
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-019.svg)
 
-## Basic If
+<details>
+<summary>View/copy source</summary>
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_011.svg)
+```mslc
+create a function called factorial
+    receive n
+    if n is less than or equal to 1 then
+        return 1
+    end
+    return n * call factorial with n - 1
+end
 
-## If and Otherwise
+show call factorial with 6
+```
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_012.svg)
+</details>
+<!-- mslc-svg:end -->
 
-## Logical Conditions
+The interpreter call depth is limited to 256 frames.
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_013.svg)
+## Classes and Objects
 
----
+Declare a class:
 
-# 🔁 Loops
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-020.svg)
 
-ML supports repeat and while loops.
+<details>
+<summary>View/copy source</summary>
 
-## Repeat Loop
+```mslc
+create a class called Person
+    constructor
+        receive name
+        set self's name as name
+    end
 
-A repeat loop executes a block a fixed number of times.
+    action introduce
+        show "My name is " + self's name
+    end
+end
+```
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_014.svg)
+</details>
+<!-- mslc-svg:end -->
 
-## Repeat with Variables
+Create an object:
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_015.svg)
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-021.svg)
 
-## While Loop
+<details>
+<summary>View/copy source</summary>
 
-A while loop executes while its condition remains true.
+```mslc
+create an object from Person with "Ada" called ada
+tell ada to introduce
+show ada's name
+```
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_016.svg)
+</details>
+<!-- mslc-svg:end -->
 
-Expected output:
+### Constructors
 
-![TEXT SOURCE example](assets/ml-code-panels/01_ml_code_051.svg)
+- A constructor is declared with `constructor`.
+- Constructor parameters are declared with `receive`.
+- Constructor arguments follow `with` when creating an object.
+- A constructor runs automatically during object creation.
 
-## Break
+If no constructor is declared, an object can still be created with:
 
-`break` exits the current loop.
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-022.svg)
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_017.svg)
+<details>
+<summary>View/copy source</summary>
 
-## Continue
+```mslc
+create an object from Counter called counter
+```
 
-`continue` skips the remaining statements in the current iteration.
+</details>
+<!-- mslc-svg:end -->
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_018.svg)
+### Actions
 
-**Loop protection:** ML has a loop execution limit of 1,000,000 iterations.
+Actions belong to a class and may receive parameters or return values:
 
----
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-023.svg)
 
-# 🧩 Functions
+<details>
+<summary>View/copy source</summary>
 
-Functions provide reusable program logic.
-
-ML supports user-defined functions, parameters, return values, and recursion.
-
-## 1. Function Declaration
-
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_019.svg)
-
-## 2. Functions with Parameters
-
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_020.svg)
-
-Expected output:
-
-![TEXT SOURCE example](assets/ml-code-panels/01_ml_code_052.svg)
-
-## 3. Multiple Parameters
-
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_021.svg)
-
-## 4. Conditional Functions
-
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_022.svg)
-
-## 5. Recursive Functions
-
-A recursive function calls itself.
-
-Example: Factorial.
-
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_023.svg)
-
-Expected output:
-
-![TEXT SOURCE example](assets/ml-code-panels/01_ml_code_053.svg)
-
-## 6. Multiple Return Values
-
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_024.svg)
-
-Expected output:
-
-![TEXT SOURCE example](assets/ml-code-panels/01_ml_code_054.svg)
-
----
-
-# 🧱 Classes and Objects
-
-Classes define fields and actions (methods). Each created object receives its
-own copy of the class fields. Use `this.member` inside an action to read the
-current object's field, `set object.member to value` to update a field, and
-`tell object to action` to invoke a method. Actions may receive parameters and
-return values.
-
-```ml
+```mslc
 create a class called Counter
     remember value as 0
 
     action add
         receive amount
-        set this.value to this.value plus amount
+        set self's value as self's value plus amount
     end
 
-    action currentValue
-        return this.value
+    action get
+        return self's value
     end
 end
 
-create an object from Counter called first
-create an object from Counter called second
-
-tell first to add with 5
-tell second to add with 2
-show first.value
-show second.value
-remember current as tell first to currentValue
-show current
+create an object from Counter called counter
+tell counter to add with 5
+remember value as tell counter to get
+show value
 ```
 
-The output is `5`, `2`, and `5`, demonstrating independent fields and a method
-return value. Classes must be declared before their instances are created.
-Class bodies currently support field declarations and actions; inheritance
-and constructors are not implemented.
+</details>
+<!-- mslc-svg:end -->
 
----
+Normal actions receive an implicit `self` receiver.
 
-# 📚 Built-in Functions
+### `@noself`
 
-ML provides built-in mathematical and number-analysis functionality.
+An action can opt out of the implicit receiver:
 
-Examples:
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-024.svg)
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_025.svg)
+<details>
+<summary>View/copy source</summary>
 
-## Mathematical Functions
+```mslc
+create a class called Calculator
+    @noself
+    action add
+        receive left, right
+        return left + right
+    end
+end
 
-| Function | Purpose                |
-| -------- | ---------------------- |
-| `sqrt`   | Square root            |
-| `pow`    | Power                  |
-| `abs`    | Absolute value         |
-| `floor`  | Round downward         |
-| `ceil`   | Round upward           |
-| `round`  | Round a number         |
-| `trunc`  | Remove fractional part |
-| `sin`    | Sine                   |
-| `cos`    | Cosine                 |
-| `tan`    | Tangent                |
-| `asin`   | Inverse sine           |
-| `acos`   | Inverse cosine         |
-| `atan`   | Inverse tangent        |
-| `ln`     | Natural logarithm      |
-| `log`    | Logarithm              |
-| `exp`    | Exponential            |
+create an object from Calculator called calculator
+remember result as tell calculator to add with 10, 20
+show result
+```
 
-## Number Operations
+</details>
+<!-- mslc-svg:end -->
 
-| Function        | Purpose                  |
-| --------------- | ------------------------ |
-| `gcd`           | Greatest common divisor  |
-| `gcd_list`      | GCD of multiple integers |
-| `lcm`           | Least common multiple    |
-| `lcm_list`      | LCM of multiple integers |
-| `reverse`       | Reverse a number         |
-| `is_palindrome` | Check numeric palindrome |
+## Modules and Imports
 
-## Other Number Analysis
+Modules are `.mslc` files loaded relative to the importing source file.
 
-The documented built-in collection also includes operations for:
+Export a function, variable, or class:
 
-- Counting digits.
-- Summing digits.
-- Reversing numbers.
-- Factorial calculations.
-- Fibonacci calculations.
-- Prime-number checks.
-- Even and odd checks.
-- Perfect-number checks.
-- Perfect-square checks.
-- Perfect-cube checks.
-- Triangular-number checks.
-- Fibonacci-number checks.
-- Power-of-base checks.
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-025.svg)
 
-Exact built-in names and argument requirements should be checked against the current interpreter implementation.
+<details>
+<summary>View/copy source</summary>
 
----
+```mslc
+export create a function called greet
+    receive name
+    show "Hello, " + name
+end
 
-# 💻 Complete Examples
+export remember version as "1.0"
+```
 
-## Example 1 — Calculator
+</details>
+<!-- mslc-svg:end -->
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_026.svg)
+Import specific names:
 
-## Example 2 — Number Checker
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-026.svg)
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_027.svg)
+<details>
+<summary>View/copy source</summary>
 
-## Example 3 — Banking Transaction
+```mslc
+from Helpers import greet, version
+```
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_028.svg)
+</details>
+<!-- mslc-svg:end -->
 
-## Example 4 — Fibonacci Sequence
+Aliases:
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_029.svg)
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-027.svg)
 
-## Example 5 — Factorial
+<details>
+<summary>View/copy source</summary>
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_030.svg)
+```mslc
+from Helpers import greet as hello
+call hello with "World"
+```
 
----
+</details>
+<!-- mslc-svg:end -->
 
-# ⚠️ Error Handling
+Wildcard import:
 
-ML reports errors during parsing and program execution.
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-028.svg)
 
-## Parser Errors
+<details>
+<summary>View/copy source</summary>
 
-Parser errors occur when the source does not follow the expected grammar.
+```mslc
+from Helpers import *
+```
 
-Incorrect:
+</details>
+<!-- mslc-svg:end -->
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_031.svg)
+The interpreter caches loaded modules, resolves relative paths, and detects circular module imports.
 
-Correct:
+### Cache Behavior
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_032.svg)
+Module loading uses an on-disk cache under the module directory as `_cache.mslc` files. Cache sources are compiled and loaded to accelerate repeated module execution.
 
-## Missing End
+## Interactive Input
 
-Incorrect:
+Use `ask` to read a typed value from standard input:
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_033.svg)
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-029.svg)
 
-Correct:
+<details>
+<summary>View/copy source</summary>
 
-![ML syntax-highlighted code example](assets/ml-code-panels/01_ml_code_034.svg)
+```mslc
+remember name as ask "Name:"
+show name
+```
 
-## Runtime Errors
+</details>
+<!-- mslc-svg:end -->
 
-Runtime errors may occur because of:
+Supported type suffixes:
 
-- Invalid function arguments.
-- Incorrect argument counts.
-- Unknown functions.
-- Invalid mathematical operations.
-- Unsupported values.
+| Type | Accepted names |
+| --- | --- |
+| String | `str`, `string` |
+| Integer | `int`, `integer`, `long` |
+| Character | `char` |
+| Floating point | `float`, `double` |
+| Boolean | `bool`, `boolean` |
 
----
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-030.svg)
 
-# 🧪 Testing
+<details>
+<summary>View/copy source</summary>
 
-ML includes module-based integration tests.
+```mslc
+remember age as ask "Age:" with int
+remember ratio as ask "Ratio:" with float default 1.5
+```
 
-Test sources are located in:
+</details>
+<!-- mslc-svg:end -->
 
-![TEXT SOURCE example](assets/ml-code-panels/01_ml_code_055.svg)
+Without `with type`, input is stored as a string.
 
-The project has a collection of module test files, including:
+## Built-ins
 
-![TEXT SOURCE example](assets/ml-code-panels/01_ml_code_056.svg)
+Built-ins are called with normal function-call syntax:
 
-## Run Tests
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-031.svg)
 
-![BASH SOURCE example](assets/ml-code-panels/01_ml_code_057.svg)
+<details>
+<summary>View/copy source</summary>
 
-## Build
+```mslc
+show call sqrt with 25
+show call pow with 2, 8
+```
 
-![BASH SOURCE example](assets/ml-code-panels/01_ml_code_058.svg)
+</details>
+<!-- mslc-svg:end -->
 
-## Clean
+### Mathematics
 
-![BASH SOURCE example](assets/ml-code-panels/01_ml_code_059.svg)
+`sqrt`, `pow`, `abs`, `round`, `floor`, `ceil`, `min`, `max`, `log10`, `ln`, `exp`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `degrees`, `radians`, `sign`, `isqrt`, `icbrt`.
 
-## Build Using GCC
+### Number Properties
 
-![BASH SOURCE example](assets/ml-code-panels/01_ml_code_060.svg)
+`is_even`, `is_odd`, `is_prime`, `is_perfect`, `is_perfect_square`, `is_perfect_cube`, `is_power_of_two`, `is_power_of_three`, `is_power_of_five`, `is_power_of_six`, `is_power_of_seven`, `is_power_of_eight`, `is_power_of_nine`, `is_power_of_ten`, `is_power_of`, `is_power_of_base`, `is_triangular`, `is_fibonacci`.
 
-A test passes when its compilation and execution complete successfully and its expected behavior is verified.
+### Number Operations
 
----
+`gcd`, `lcm`, `gcd_list`, `lcm_list`, `factorial`, `fibonacci`, `sum_of_digits`, `reverse_number`, `is_palindrome`, `count_digits`, `is_armstrong`.
 
-# 🗂️ Project Structure
+Argument counts and numeric requirements are enforced at runtime. Built-ins may return numbers or booleans depending on the operation.
 
-![TEXT SOURCE example](assets/ml-code-panels/01_ml_code_061.svg)
+## Error Handling
 
-## Directory Responsibilities
+Parser errors include source filename, line, and column information when available. Runtime errors are written to standard error and stop execution.
 
-| Directory           | Responsibility       |
-| ------------------- | -------------------- |
-| `compiler/include/` | Header files         |
-| `compiler/src/`     | Implementation files |
-| `compiler/tests/`   | Test programs        |
-| `examples/`         | Example ML programs  |
-| `backups/`          | Backup files         |
-| `build/`            | Compiled outputs     |
+Common failures include:
 
----
+- Unknown files or invalid `.mslc` extension
+- Unterminated blocks
+- Invalid syntax
+- Undefined variables or functions
+- Incorrect argument counts
+- Invalid built-in argument types
+- Division by zero
+- Unhandled module resolution
+- Circular module imports
+- `break` or `continue` outside a loop
+- Exceeding call or loop safety limits
 
-# 🛠️ Development Guide
+## Tests
 
-ML uses a modular implementation.
+Run all module tests:
 
-Adding new language functionality may require changes to several components.
+```bash
+make test
+```
 
-## Adding a Keyword
+The test target:
 
-Typical steps:
+1. Builds each `compiler/tests/module*_test.c` file.
+2. Writes executables to `build/`.
+3. Runs each executable.
+4. Reports the pass/fail count.
+5. Returns failure if any test fails.
 
-1. Add a token definition.
-2. Register the keyword in the lexer.
-3. Add parser support.
-4. Add AST representation if necessary.
-5. Add interpreter behavior.
-6. Create tests.
+Component tests also exist for lexer and parser behavior:
 
-## Adding a Built-in Function
+```text
+compiler/tests/lexer_test.c
+compiler/tests/parser_test.c
+compiler/tests/interpreter_test.c
+```
 
-Typical steps:
+Build or run a component test manually:
 
-1. Identify the function name.
-2. Validate argument count.
-3. Validate argument types.
-4. Perform the operation.
-5. Return the correct runtime value.
+```bash
+mkdir -p build
+clang -std=c99 -Wall -Wextra -Wpedantic \
+  -Icompiler/include \
+  compiler/src/lexer.c compiler/src/ast.c compiler/src/parser.c \
+  compiler/src/environment.c compiler/src/interpreter.c \
+  compiler/tests/parser_test.c -lm -o build/parser_test
+
+./build/parser_test
+```
+
+## Project Structure
+
+```text
+Interpreter/
+├── compiler/
+│   ├── include/
+│   │   ├── ast.h
+│   │   ├── environment.h
+│   │   ├── interpreter.h
+│   │   ├── lexer.h
+│   │   └── parser.h
+│   ├── src/
+│   │   ├── ast.c
+│   │   ├── environment.c
+│   │   ├── interpreter.c
+│   │   ├── lexer.c
+│   │   ├── main.c
+│   │   └── parser.c
+│   └── tests/
+├── Core/
+├── assets/
+├── backups/
+├── build/
+├── Makefile
+└── readme.md
+```
+
+`backups/` and `build/` are generated or archival directories and are not sources of truth for implementation.
+
+## Development Guide
+
+### Add a Keyword
+
+1. Add a token in `compiler/include/lexer.h`.
+2. Update keyword recognition in `compiler/src/lexer.c`.
+3. Add parser handling in `compiler/src/parser.c`.
+4. Extend AST representation if needed.
+5. Implement evaluation in `compiler/src/interpreter.c`.
 6. Add positive and negative tests.
+7. Update this documentation and VS Code grammar.
 
-## Adding a New Statement
+### Add a Built-in
 
-A new statement may require modifications to:
+1. Implement argument-count and type validation.
+2. Evaluate the operation.
+3. Return a runtime value through the existing built-in result mechanism.
+4. Add unit or module tests.
+5. Add hover and completion documentation to the extension.
 
-- Lexer.
-- Parser.
-- AST.
-- Interpreter.
-- Regression tests.
+### Add a Statement
 
-Always run the test suite after modifying core functionality.
+New statement support normally touches:
 
----
+- Lexer
+- Parser
+- AST
+- Interpreter
+- C regression tests
+- VS Code TextMate grammar
 
-# ⚠️ Current Limitations
+Always verify both valid and invalid cases.
 
-ML is an educational interpreter.
+## Limitations
 
-Current limitations include:
+MSLC is an educational interpreter. Current limitations include:
 
-- No native machine-code generation.
-- No bytecode generation.
-- No virtual machine.
-- Limited built-in value categories.
-- Source files use `.mslc`.
-- Statements are newline-delimited.
-- Blocks use `end`.
-- Loops have an iteration limit.
-- Built-in functions have argument requirements.
+- No native compilation
+- No bytecode compiler or virtual machine
+- No static type system
+- No user-level exception mechanism
+- No general-purpose array/list/dictionary API
+- No inheritance or class-level constructor overloading
+- Loop and call-depth safety limits
+- Module cache behavior depends on source/cache implementation
+- Runtime and parser behavior may evolve as tests are expanded
 
----
+## License
 
-# 🛣️ Future Roadmap
-
-Possible future improvements:
-
-## Language Development
-
-- Arrays.
-- Lists.
-- Dictionaries.
-- Modules and imports.
-- File handling.
-- User input.
-- Exception handling.
-- Advanced string operations.
-
-## Compiler Development
-
-- Bytecode generation.
-- Virtual machine.
-- Intermediate representation.
-- Optimization passes.
-- Static type checking.
-- Symbol tables.
-- Native-code generation.
-
-## Developer Experience
-
-- Improved VS Code extension.
-- Custom syntax highlighting.
-- Diagnostics.
-- Debugging support.
-- Interactive REPL.
-- Documentation generator.
-- Package manager.
-
-These are proposed improvements, not currently implemented features.
-
----
-
-# 📄 License
-
-ML is distributed under the MIT License.
-
-See the `LICENSE` file for complete terms.
-
----
-
-# ML
-
-**Built with C. Designed for Learning.**
-
-_Making Programming More Readable._
+The interpreter is distributed under the MIT License. See [`LICENSE`](LICENSE).
