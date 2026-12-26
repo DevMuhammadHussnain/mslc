@@ -141,7 +141,7 @@ The CLI requires exactly one argument and rejects filenames that do not end in `
 MSLC is newline-sensitive and uses `end` to close most blocks. Lines beginning with `#` are comments.
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-001.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-001.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -157,7 +157,7 @@ show "MSLC"
 ### Output
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-002.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-002.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -174,7 +174,7 @@ show true
 ### Variables
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-003.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-003.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -191,7 +191,7 @@ remember count as count + 1
 Multiple declarations are accepted on one line:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-004.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-004.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -206,7 +206,7 @@ remember first as 10, second as 20
 Multiple assignment values may also come from a function return:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-005.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-005.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -221,7 +221,7 @@ remember first, second as call divide with 10, 3
 ### Conditions
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-006.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-006.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -242,7 +242,7 @@ Nested conditions are supported.
 ### Counted Loops
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-007.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-007.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -259,7 +259,7 @@ end
 ### While Loops
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-008.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-008.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -278,7 +278,7 @@ end
 ### Break and Continue
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-009.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-009.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -321,7 +321,7 @@ Identifiers are names for variables and callable objects. There is no explicit v
 Object member fields use dot or possessive syntax in expressions, for example:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-010.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-010.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -337,7 +337,7 @@ show person's name
 Assignment to a member uses `set`:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-011.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-011.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -377,7 +377,7 @@ set person's name as "Ava"
 Comparison phrases should use the complete form:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-012.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-012.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -394,7 +394,7 @@ end
 ### Logical and Unary
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-013.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-013.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -414,7 +414,7 @@ remember negative as -10
 Use parentheses for grouping:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-014.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-014.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -431,7 +431,7 @@ show (10 + 5) * 2
 ### Declaration
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-015.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-015.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -449,7 +449,7 @@ end
 Call a function:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-016.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-016.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -464,7 +464,7 @@ call greet with "World"
 ### Parameters
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-017.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-017.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -487,7 +487,7 @@ Parameter lists are comma-separated.
 ### Return Values
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-018.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-018.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -511,7 +511,7 @@ A return statement may return no value or a comma-separated list of values.
 ### Recursion
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-019.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-019.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -538,7 +538,7 @@ The interpreter call depth is limited to 256 frames.
 Declare a class:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-020.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-020.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -562,7 +562,7 @@ end
 Create an object:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-021.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-021.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -586,7 +586,7 @@ show ada's name
 If no constructor is declared, an object can still be created with:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-022.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-022.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -603,7 +603,7 @@ create an object from Counter called counter
 Actions belong to a class and may receive parameters or return values:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-023.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-023.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -638,7 +638,7 @@ Normal actions receive an implicit `self` receiver.
 An action can opt out of the implicit receiver:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-024.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-024.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -667,7 +667,7 @@ Modules are `.mslc` files loaded relative to the importing source file.
 Export a function, variable, or class:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-025.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-025.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -687,7 +687,7 @@ export remember version as "1.0"
 Import specific names:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-026.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-026.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -702,7 +702,7 @@ from Helpers import greet, version
 Aliases:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-027.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-027.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -718,7 +718,7 @@ call hello with "World"
 Wildcard import:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-028.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-028.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -741,7 +741,7 @@ Module loading uses an on-disk cache under the module directory as `_cache.mslc`
 Use `ask` to read a typed value from standard input:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-029.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-029.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -765,7 +765,7 @@ Supported type suffixes:
 | Boolean | `bool`, `boolean` |
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-030.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-030.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -785,7 +785,7 @@ Without `with type`, input is stored as a string.
 Built-ins are called with normal function-call syntax:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-031.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/interpreter-readme-031.svg)
 
 <details>
 <summary>View/copy source</summary>

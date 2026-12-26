@@ -17,10 +17,10 @@ The implementation currently executes source directly. It does not emit native m
 
 MSLC favors readable keywords and natural sentence structure:
 
-The GitHub Actions workflow generates colorized SVG previews for these examples. Expand **View/copy source** to access the original MSLC code.
+The GitHub Actions workflow scans every Markdown file in the repository and generates colorized SVG previews for fenced MSLC examples. Expand **View/copy source** to access the original code.
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](docs/generated/mslc/main-001.svg)
+![MSLC syntax-highlighted example](docs/generated/mslc/readme-001.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -148,7 +148,7 @@ MSLC supports:
 Variables and expressions:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](docs/generated/mslc/main-002.svg)
+![MSLC syntax-highlighted example](docs/generated/mslc/readme-002.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -165,7 +165,7 @@ show a + b
 Conditions:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](docs/generated/mslc/main-003.svg)
+![MSLC syntax-highlighted example](docs/generated/mslc/readme-003.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -184,7 +184,7 @@ end
 Loops:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](docs/generated/mslc/main-004.svg)
+![MSLC syntax-highlighted example](docs/generated/mslc/readme-004.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -207,7 +207,7 @@ end
 Functions:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](docs/generated/mslc/main-005.svg)
+![MSLC syntax-highlighted example](docs/generated/mslc/readme-005.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -228,7 +228,7 @@ show result
 Classes and objects:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](docs/generated/mslc/main-006.svg)
+![MSLC syntax-highlighted example](docs/generated/mslc/readme-006.svg)
 
 <details>
 <summary>View/copy source</summary>

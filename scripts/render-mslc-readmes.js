@@ -5,11 +5,6 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
 const OUTPUT_DIR = "docs/generated/mslc";
-const README_FILES = [
-  { path: "README.md", prefix: "main" },
-  { path: "Interpreter/readme.md", prefix: "interpreter" },
-  { path: "VSExtension/README.md", prefix: "vsextension" }
-];
 
 const KEYWORDS = new Set([
   "a", "an", "and", "as", "ask", "break", "call", "called", "class",
@@ -181,44 +176,86 @@ function makeMarkdownBlock(imagePath, source) {
   ].join("\n");
 }
 
+function findMarkdownFiles(directory, relativeDirectory = "") {
+  const found = [];
+
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    if (entry.isDirectory() && [".git", "node_modules"].includes(entry.name)) {
+      continue;
+    }
+
+    const relativePath = path.posix.join(relativeDirectory, entry.name);
+    const fullPath = path.join(directory, entry.name);
+
+    if (entry.isDirectory()) {
+      found.push(...findMarkdownFiles(fullPath, relativePath));
+    } else if (entry.isFile() && /\.md$/i.test(entry.name)) {
+      found.push(relativePath);
+    }
+  }
+
+  return found.sort((left, right) => left.localeCompare(right));
+}
+
+function fileSlug(markdownPath) {
+  return markdownPath
+    .replace(/\.md$/i, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 function main() {
   const outputDirectory = path.join(ROOT, OUTPUT_DIR);
   fs.mkdirSync(outputDirectory, { recursive: true });
 
   for (const entry of fs.readdirSync(outputDirectory, { withFileTypes: true })) {
-    if (entry.isFile() && /^(main|interpreter|vsextension)-\d{3}\.svg$/.test(entry.name)) {
+    if (entry.isFile() && entry.name.endsWith(".svg")) {
       fs.unlinkSync(path.join(outputDirectory, entry.name));
     }
   }
 
-  for (const readme of README_FILES) {
-    const markdownPath = path.join(ROOT, readme.path);
+  const markdownFiles = findMarkdownFiles(ROOT);
+  const usedSlugs = new Set();
+  let totalRendered = 0;
+
+  for (const markdownRelativePath of markdownFiles) {
+    const markdownPath = path.join(ROOT, markdownRelativePath);
     const markdown = fs.readFileSync(markdownPath, "utf8");
     const originalMarkdown = markdown.replace(WRAPPED_BLOCK, (_match, source) =>
       `\`\`\`mslc\n${source}\n\`\`\``
     );
+    const slug = fileSlug(markdownRelativePath);
+    if (usedSlugs.has(slug)) {
+      throw new Error(`Markdown filename collision for SVG output: ${markdownRelativePath}`);
+    }
+    usedSlugs.add(slug);
+
     let sampleIndex = 0;
 
     const updatedMarkdown = originalMarkdown.replace(SOURCE_BLOCK, (_match, _fence, source) => {
       sampleIndex++;
-      const fileName = `${readme.prefix}-${String(sampleIndex).padStart(3, "0")}.svg`;
+      const fileName = `${slug}-${String(sampleIndex).padStart(3, "0")}.svg`;
       const outputPath = path.join(outputDirectory, fileName);
       const imagePath = path.posix.relative(
-        path.posix.dirname(readme.path),
+        path.posix.dirname(markdownRelativePath),
         path.posix.join(OUTPUT_DIR, fileName)
       );
-      const title = `${readme.path} · MSLC example ${sampleIndex}`;
+      const title = `${markdownRelativePath} · MSLC example ${sampleIndex}`;
 
       fs.writeFileSync(outputPath, renderSvg(source, title));
       return makeMarkdownBlock(imagePath, source);
     });
 
-    if (sampleIndex === 0) {
-      throw new Error(`No fenced mslc blocks found in ${readme.path}`);
+    if (sampleIndex > 0) {
+      fs.writeFileSync(markdownPath, updatedMarkdown);
+      totalRendered += sampleIndex;
+      console.log(`Rendered ${sampleIndex} MSLC blocks from ${markdownRelativePath}`);
     }
+  }
 
-    fs.writeFileSync(markdownPath, updatedMarkdown);
-    console.log(`Rendered ${sampleIndex} MSLC blocks from ${readme.path}`);
+  if (totalRendered === 0) {
+    console.log("No fenced mslc blocks found in Markdown files.");
   }
 }
 

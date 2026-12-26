@@ -97,7 +97,7 @@ It colors:
 Example:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/vsextension-001.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/vsextension-readme-001.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -148,7 +148,7 @@ Diagnostic behavior is intentionally limited to implemented editor checks. It sh
 Parameter inlay hints show recognized parameter names at supported call sites:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/vsextension-002.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/vsextension-readme-002.svg)
 
 <details>
 <summary>View/copy source</summary>
@@ -304,7 +304,7 @@ This repository does not currently declare an automated VS Code extension test s
 Use a sample document covering:
 
 <!-- mslc-svg:start -->
-![MSLC syntax-highlighted example](../docs/generated/mslc/vsextension-003.svg)
+![MSLC syntax-highlighted example](../docs/generated/mslc/vsextension-readme-003.svg)
 
 <details>
 <summary>View/copy source</summary>

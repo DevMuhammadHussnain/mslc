@@ -1,13 +1,11 @@
-name: Highlight MSLC README examples
+name: Highlight MSLC Markdown examples
 
 on:
   push:
     branches:
       - main
     paths:
-      - README.md
-      - Interpreter/readme.md
-      - VSExtension/README.md
+      - '**/*.md'
       - scripts/render-mslc-readmes.js
       - .github/workflows/highlight-mslc-readmes.yml
   workflow_dispatch:
@@ -27,17 +25,17 @@ jobs:
         with:
           node-version: 20
 
-      - name: Render README code blocks as SVG
+      - name: Render Markdown MSLC code blocks as SVG
         run: node scripts/render-mslc-readmes.js
 
-      - name: Commit generated README images
+      - name: Commit generated Markdown previews
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md Interpreter/readme.md VSExtension/README.md docs/generated/mslc
+          git add -A -- '*.md' docs/generated/mslc
           if git diff --cached --quiet; then
             echo "Generated highlighting is already up to date."
           else
-            git commit -m "docs: refresh generated MSLC highlighting"
+            git commit -m "docs: refresh generated MSLC Markdown previews"
             git push
           fi

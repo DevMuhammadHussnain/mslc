@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="106" viewBox="0 0 760 106" role="img" aria-labelledby="title description">
+  <title id="title">VSExtension/docs/SYNTAX.md · MSLC example 25</title>
+  <desc id="description">1 lines of MSLC source with keyword, string, number, operator, and comment colors.</desc>
+  <rect width="760" height="106" rx="12" fill="#0d1117"/>
+  <path d="M12 0h736a12 12 0 0 1 12 12v40H0V12A12 12 0 0 1 12 0Z" fill="#161b22"/>
+  <circle cx="24" cy="26" r="6" fill="#ff5f57"/>
+  <circle cx="44" cy="26" r="6" fill="#febc2e"/>
+  <circle cx="64" cy="26" r="6" fill="#28c840"/>
+  <text x="380" y="31" fill="#c9d1d9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">VSExtension/docs/SYNTAX.md · MSLC example 25</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">
+<text x="54" y="82" fill="#6e7681" text-anchor="end">1</text>
+<text x="76" y="82" fill="#c9d1d9"><tspan fill="#ff7b72">call</tspan> <tspan fill="#d2a8ff">greet</tspan> <tspan fill="#ff7b72">with</tspan> <tspan fill="#a5d6ff">&quot;Hussnain&quot;</tspan></text>
+  </g>
+</svg>

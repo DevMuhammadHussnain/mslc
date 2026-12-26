@@ -58,25 +58,52 @@ The following 16 snippets are registered for the `mslc` language.
 
 Creates a variable using the MSLC `remember` statement.
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-001.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 remember variable_name as value
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 ### `show` — Output Statement
 
 Inserts a statement that displays an expression.
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-002.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 show value
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 ### `receive` — Parameters
 
 Inserts a parameter declaration with two editable parameter names.
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-003.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 receive first, second
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 Use this inside a function, constructor, or action declaration.
 
@@ -85,6 +112,12 @@ Use this inside a function, constructor, or action declaration.
 ### `class` — Class Template
 
 Creates a complete class containing a constructor and an action.
+
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-004.svg)
+
+<details>
+<summary>View/copy source</summary>
 
 ```mslc
 create a class called ClassName
@@ -99,9 +132,18 @@ create a class called ClassName
 end
 ```
 
+</details>
+<!-- mslc-svg:end -->
+
 The generated template uses the constructor parameter as an instance property and displays it through the action.
 
 ### `constructor` — Constructor Template
+
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-005.svg)
+
+<details>
+<summary>View/copy source</summary>
 
 ```mslc
 constructor
@@ -110,9 +152,18 @@ constructor
 end
 ```
 
+</details>
+<!-- mslc-svg:end -->
+
 Use this inside a class to define its constructor.
 
 ### `action` — Action Template
+
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-006.svg)
+
+<details>
+<summary>View/copy source</summary>
 
 ```mslc
 action ActionName
@@ -121,9 +172,18 @@ action ActionName
 end
 ```
 
+</details>
+<!-- mslc-svg:end -->
+
 Creates an action declaration with an editable name and parameter list.
 
 ### `noself` — Action Without Implicit Self
+
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-007.svg)
+
+<details>
+<summary>View/copy source</summary>
 
 ```mslc
 @noself
@@ -133,27 +193,54 @@ action ActionName
 end
 ```
 
+</details>
+<!-- mslc-svg:end -->
+
 Inserts the `@noself` directive before an action declaration.
 
 ### `object` — Object Creation
+
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-008.svg)
+
+<details>
+<summary>View/copy source</summary>
 
 ```mslc
 create an object from ClassName with arguments called objectName
 ```
 
+</details>
+<!-- mslc-svg:end -->
+
 Creates an object from an existing class.
 
 ### `tell` — Object Action Call
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-009.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 tell objectName to ActionName with arguments
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 Calls an action on an object.
 
 ## Functions and Calls
 
 ### `function` — Function Declaration
+
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-010.svg)
+
+<details>
+<summary>View/copy source</summary>
 
 ```mslc
 create a function called function_name
@@ -162,17 +249,35 @@ create a function called function_name
 end
 ```
 
+</details>
+<!-- mslc-svg:end -->
+
 Creates a function with editable name and parameter placeholders.
 
 ### `call` — Function Call
+
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-011.svg)
+
+<details>
+<summary>View/copy source</summary>
 
 ```mslc
 call function_name with arguments
 ```
 
+</details>
+<!-- mslc-svg:end -->
+
 Inserts a function call.
 
 ### `export` — Exported Function
+
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-012.svg)
+
+<details>
+<summary>View/copy source</summary>
 
 ```mslc
 export create a function called function_name
@@ -181,13 +286,25 @@ export create a function called function_name
 end
 ```
 
+</details>
+<!-- mslc-svg:end -->
+
 Creates an exported function declaration.
 
 ### `import` — Import Symbols
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-013.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 from module import function_name
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 Inserts an import statement. Replace the module and symbol placeholders with the names you need.
 
@@ -203,9 +320,18 @@ For quick reference:
 
 ### `set` — Object Property Assignment
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-014.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 set self's property as value
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 Creates an assignment to a property of `self`.
 
@@ -213,21 +339,39 @@ Creates an assignment to a property of `self`.
 
 ### `repeat` — Count-Based Loop
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-015.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 repeat 5 times
     ...
 end
 ```
 
+</details>
+<!-- mslc-svg:end -->
+
 Repeats a block a specified number of times. The default count is `5`.
 
 ### `while` — Condition-Based Loop
+
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-snippets-016.svg)
+
+<details>
+<summary>View/copy source</summary>
 
 ```mslc
 while true do
     ...
 end
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 Repeats a block while its condition remains true.
 

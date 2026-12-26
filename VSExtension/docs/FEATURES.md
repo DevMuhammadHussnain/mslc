@@ -102,6 +102,12 @@ The grammar recognizes common MSLC language constructs and assigns scopes that V
 
 ### Example
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-features-001.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 # A simple MSLC function
 
@@ -112,6 +118,9 @@ end
 
 call greet with "MSLC"
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 ### Grammar Scope
 
@@ -154,9 +163,18 @@ Instead of displaying only generic suggestions, it recognizes common MSLC statem
 
 Given an available function, typing:
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-features-002.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 call
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 can provide function suggestions.
 
@@ -164,9 +182,18 @@ can provide function suggestions.
 
 After typing:
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-features-003.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 tell
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 the completion provider can suggest recognized objects.
 
@@ -174,9 +201,18 @@ the completion provider can suggest recognized objects.
 
 For an object:
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-features-004.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 tell user to
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 the provider can suggest actions associated with its class.
 
@@ -184,9 +220,18 @@ the provider can suggest actions associated with its class.
 
 When creating an object:
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-features-005.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 create an object from
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 the provider can suggest recognized classes.
 
@@ -196,9 +241,18 @@ The extension supports completion for module names and imported symbols, includi
 
 Example:
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-features-006.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 from Hello import function_name, var
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 ### Completion Design Goals
 
@@ -227,6 +281,12 @@ The hover provider displays contextual documentation when the cursor is placed o
 
 ### Example
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-features-007.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 create a function called greet
     receive name
@@ -235,6 +295,9 @@ end
 
 call greet with "World"
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 Hovering over supported function references can display information about the function and its parameters.
 
@@ -387,9 +450,18 @@ The language configuration defines basic editing behavior for MSLC documents.
 
 MSLC line comments use:
 
+<!-- mslc-svg:start -->
+![MSLC syntax-highlighted example](../../docs/generated/mslc/vsextension-docs-features-008.svg)
+
+<details>
+<summary>View/copy source</summary>
+
 ```mslc
 # This is a comment
 ```
+
+</details>
+<!-- mslc-svg:end -->
 
 ### Bracket Pairs
 
